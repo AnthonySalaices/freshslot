@@ -1,0 +1,11 @@
+caseId,description,clockUtc,region,tier,slotDate,expectedStatus,expectedErrorCode
+HRZ-001,Boundary: STANDARD may book exactly 3 days ahead,2026-03-02T15:00:00Z,CHICAGO,STANDARD,2026-03-05,201,
+HRZ-002,STANDARD is rejected 4 days ahead,2026-03-02T15:00:00Z,CHICAGO,STANDARD,2026-03-06,422,HORIZON_EXCEEDED
+HRZ-003,PREMIUM may book 4 days ahead where STANDARD may not,2026-03-02T15:00:00Z,CHICAGO,PREMIUM,2026-03-06,201,
+HRZ-004,Boundary: PREMIUM may book exactly 7 days ahead,2026-03-02T15:00:00Z,CHICAGO,PREMIUM,2026-03-09,201,
+HRZ-005,PREMIUM is rejected 8 days ahead,2026-03-02T15:00:00Z,CHICAGO,PREMIUM,2026-03-10,422,HORIZON_EXCEEDED
+HRZ-006,Same-day booking is always inside the horizon,2026-03-02T15:00:00Z,CHICAGO,STANDARD,2026-03-02,201,
+HRZ-007,Timezone edge: UTC is already Mar 3 but Chicago is still Mar 2 22:00 — Mar 6 is day 4 locally and rejected (a UTC-naive server would accept),2026-03-03T04:00:00Z,CHICAGO,STANDARD,2026-03-06,422,HORIZON_EXCEEDED
+HRZ-008,Timezone edge: Chicago is still Mar 1 23:00 — Mar 5 is day 4 locally and rejected (a UTC-naive server would accept),2026-03-02T05:00:00Z,CHICAGO,STANDARD,2026-03-05,422,HORIZON_EXCEEDED
+HRZ-009,Timezone edge: from Mar 1 23:00 local the Mar 4 slot is exactly day 3 and accepted,2026-03-02T05:00:00Z,CHICAGO,STANDARD,2026-03-04,201,
+HRZ-010,Horizon applies per the slot's own timezone: PREMIUM 7-day boundary in New York,2026-03-02T15:00:00Z,NEW_YORK,PREMIUM,2026-03-09,201,

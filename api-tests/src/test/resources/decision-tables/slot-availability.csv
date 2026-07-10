@@ -1,0 +1,16 @@
+caseId,description,clockUtc,date,zip,serviceType,expectedStatus,expectedBlackout,expectedSlotCount,expectedFirstStart,expectedTimezone,expectedErrorCode
+AVAIL-001,Happy path: a future date inside the horizon offers all 13 hourly slots,2026-03-02T15:00:00Z,2026-03-04,60601,DELIVERY,200,false,13,08:00,America/Chicago,
+AVAIL-002,Same-day DELIVERY at 09:00 local: the 2h cutoff hides slots before 11:00,2026-03-02T15:00:00Z,2026-03-02,60601,DELIVERY,200,false,10,11:00,America/Chicago,
+AVAIL-003,Same-day PICKUP at 09:00 local: the 1h cutoff hides slots before 10:00,2026-03-02T15:00:00Z,2026-03-02,60601,PICKUP,200,false,11,10:00,America/Chicago,
+AVAIL-004,A past date returns an empty list (every cutoff has passed),2026-03-02T15:00:00Z,2026-03-01,60601,DELIVERY,200,false,0,,America/Chicago,
+AVAIL-005,A date beyond the 7-day maximum horizon offers nothing yet,2026-03-02T15:00:00Z,2026-03-10,60601,DELIVERY,200,false,0,,America/Chicago,
+AVAIL-006,Boundary: exactly 7 days out is offered in full,2026-03-02T15:00:00Z,2026-03-09,60601,PICKUP,200,false,13,08:00,America/Chicago,
+AVAIL-007,Blackout: Thanksgiving 2026 offers no slots and is flagged,2026-11-24T12:00:00Z,2026-11-26,60601,DELIVERY,200,true,0,,America/Chicago,
+AVAIL-008,Validation: ZIP must be exactly 5 digits,2026-03-02T15:00:00Z,2026-03-04,ABCDE,DELIVERY,400,,,,,VALIDATION_ERROR
+AVAIL-009,Validation: unknown service type is rejected,2026-03-02T15:00:00Z,2026-03-04,60601,DRONE,400,,,,,VALIDATION_ERROR
+AVAIL-010,Validation: date is required,2026-03-02T15:00:00Z,,60601,DELIVERY,400,,,,,VALIDATION_ERROR
+AVAIL-011,Validation: malformed date is rejected,2026-03-02T15:00:00Z,03/04/2026,60601,DELIVERY,400,,,,,VALIDATION_ERROR
+AVAIL-012,Timezone edge: UTC is already tomorrow but Chicago is still 18:30 today — today's 20:00 pickup is still offered,2026-03-03T00:30:00Z,2026-03-02,60601,PICKUP,200,false,1,20:00,America/Chicago,
+AVAIL-013,DST edge: after the 2026-03-08 spring-forward Denver is UTC-6 (10:00 local) so delivery opens at 12:00,2026-03-08T16:00:00Z,2026-03-08,80201,DELIVERY,200,false,9,12:00,America/Denver,
+AVAIL-014,DST edge: Phoenix has no DST and stays UTC-7 (09:00 local) so the same instant opens delivery at 11:00,2026-03-08T16:00:00Z,2026-03-08,85001,DELIVERY,200,false,10,11:00,America/Phoenix,
+AVAIL-015,ZIP prefix 9 resolves to Pacific time,2026-03-02T15:00:00Z,2026-03-04,90210,PICKUP,200,false,13,08:00,America/Los_Angeles,

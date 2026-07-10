@@ -1,0 +1,10 @@
+caseId,description,action,clockUtc,date,serviceType,tier,expectedStatus,expectedErrorCode,expectedBlackout,expectedSlotCount
+BLK-001,Listing Thanksgiving 2026 returns no slots and sets the blackout flag,SLOTS,2026-11-24T12:00:00Z,2026-11-26,DELIVERY,,200,,true,0
+BLK-002,Reserving on Thanksgiving 2026 is rejected,RESERVE,2026-11-24T12:00:00Z,2026-11-26,DELIVERY,PREMIUM,422,BLACKOUT_DATE,,
+BLK-003,Listing Christmas 2026 returns no slots and sets the blackout flag,SLOTS,2026-12-23T12:00:00Z,2026-12-25,PICKUP,,200,,true,0
+BLK-004,Reserving on Christmas 2026 is rejected,RESERVE,2026-12-23T12:00:00Z,2026-12-25,PICKUP,STANDARD,422,BLACKOUT_DATE,,
+BLK-005,Reserving on New Year's Day 2027 is rejected,RESERVE,2026-12-30T12:00:00Z,2027-01-01,DELIVERY,PREMIUM,422,BLACKOUT_DATE,,
+BLK-006,Boundary: the day before a blackout is fully bookable,SLOTS,2026-11-24T12:00:00Z,2026-11-25,DELIVERY,,200,,false,13
+BLK-007,Boundary: the day after a blackout is fully bookable,SLOTS,2026-11-24T12:00:00Z,2026-11-27,DELIVERY,,200,,false,13
+BLK-008,Reserving on Independence Day 2027 is rejected,RESERVE,2027-07-02T12:00:00Z,2027-07-04,PICKUP,STANDARD,422,BLACKOUT_DATE,,
+BLK-009,Capacity lookups treat blackout-date slots as nonexistent,CAPACITY,2026-11-24T12:00:00Z,2026-11-26,DELIVERY,,404,SLOT_NOT_FOUND,,

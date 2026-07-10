@@ -1,0 +1,9 @@
+caseId,description,tier,fillTargetFirst,rescheduleClockUtc,targetDate,targetHour,targetServiceType,expectedStatus,expectedErrorCode
+RSC-001,Happy path: reschedule to a later pickup slot moves capacity atomically,STANDARD,false,2026-03-02T15:00:00Z,2026-03-04,14,PICKUP,200,
+RSC-002,Reschedule to a full flash slot fails and preserves the original,STANDARD,true,2026-03-02T15:00:00Z,2026-03-04,8,DELIVERY,409,SLOT_FULL
+RSC-003,Reschedule to a slot past its cutoff fails and preserves the original,STANDARD,false,2026-03-02T15:00:00Z,2026-03-02,10,DELIVERY,422,CUTOFF_PASSED
+RSC-004,Reschedule to a blackout date fails (blackout precedes the horizon check) and preserves the original,PREMIUM,false,2026-03-02T15:00:00Z,2026-11-26,10,DELIVERY,422,BLACKOUT_DATE
+RSC-005,STANDARD cannot reschedule beyond its 3-day horizon,STANDARD,false,2026-03-02T15:00:00Z,2026-03-06,10,DELIVERY,422,HORIZON_EXCEEDED
+RSC-006,PREMIUM may reschedule into days 4-7 (the reservation's tier governs),PREMIUM,false,2026-03-02T15:00:00Z,2026-03-06,10,DELIVERY,200,
+RSC-007,Reschedule to a malformed slot id fails cleanly and preserves the original,STANDARD,false,2026-03-02T15:00:00Z,INVALID,0,DELIVERY,404,SLOT_NOT_FOUND
+RSC-008,Reschedule to the same slot is an idempotent no-op,STANDARD,false,2026-03-02T15:00:00Z,SAME,10,DELIVERY,200,

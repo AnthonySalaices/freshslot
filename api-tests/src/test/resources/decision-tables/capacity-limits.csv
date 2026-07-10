@@ -1,0 +1,6 @@
+caseId,description,slotHour,bookCount,expectedCapacity,expectedSuccesses,expectedFinalRemaining,expectedLastStatus
+CAP-001,Flash slot (capacity 1): the second booking is rejected with SLOT_FULL,8,2,1,1,0,409
+CAP-002,A standard slot fills to exactly its capacity of 3,12,3,3,3,0,201
+CAP-003,The fourth booking on a capacity-3 slot is rejected,12,4,3,3,0,409
+CAP-004,A single booking decrements remaining by exactly one,12,1,3,1,2,201
+CAP-005,Boundary: the flash slot accepts exactly one booking,8,1,1,1,0,201

@@ -1,0 +1,15 @@
+caseId,description,clockUtc,region,slotDate,slotHour,serviceType,tier,expectedStatus,expectedErrorCode
+CUT-001,DELIVERY exactly at the 2h cutoff boundary is accepted,2026-03-02T15:00:00Z,CHICAGO,2026-03-02,11,DELIVERY,STANDARD,201,
+CUT-002,DELIVERY one minute past the 2h cutoff is rejected,2026-03-02T15:01:00Z,CHICAGO,2026-03-02,11,DELIVERY,STANDARD,422,CUTOFF_PASSED
+CUT-003,DELIVERY comfortably before the cutoff is accepted,2026-03-02T15:00:00Z,CHICAGO,2026-03-02,14,DELIVERY,STANDARD,201,
+CUT-004,PICKUP exactly at the 1h cutoff boundary is accepted,2026-03-02T15:00:00Z,CHICAGO,2026-03-02,10,PICKUP,STANDARD,201,
+CUT-005,PICKUP one minute past the 1h cutoff is rejected,2026-03-02T15:01:00Z,CHICAGO,2026-03-02,10,PICKUP,STANDARD,422,CUTOFF_PASSED
+CUT-006,PICKUP one minute before the cutoff is accepted,2026-03-02T14:59:00Z,CHICAGO,2026-03-02,10,PICKUP,STANDARD,201,
+CUT-007,A slot whose start time has arrived cannot be booked,2026-03-02T15:00:00Z,CHICAGO,2026-03-02,9,DELIVERY,STANDARD,422,CUTOFF_PASSED
+CUT-008,Same UTC instant in New York (10:00 local): the 12:00 delivery slot is exactly at cutoff,2026-03-02T15:00:00Z,NEW_YORK,2026-03-02,12,DELIVERY,STANDARD,201,
+CUT-009,Same UTC instant in Los Angeles (07:00 local): the 08:00 delivery slot is already inside cutoff,2026-03-02T15:00:00Z,LOS_ANGELES,2026-03-02,8,DELIVERY,STANDARD,422,CUTOFF_PASSED
+CUT-010,DST edge: after the spring-forward Denver is 11:00 local so the 12:00 delivery slot is inside cutoff,2026-03-08T17:00:00Z,DENVER,2026-03-08,12,DELIVERY,STANDARD,422,CUTOFF_PASSED
+CUT-011,DST edge: the same instant in no-DST Phoenix is 10:00 local so the 12:00 delivery slot is exactly at cutoff,2026-03-08T17:00:00Z,PHOENIX,2026-03-08,12,DELIVERY,STANDARD,201,
+CUT-012,DST edge: New York 09:00 EDT after spring-forward — the 10:00 pickup is exactly at cutoff (pre-DST math would allow another hour),2026-03-08T13:00:00Z,NEW_YORK,2026-03-08,10,PICKUP,STANDARD,201,
+CUT-013,DST edge: one minute later the same New York pickup slot is gone,2026-03-08T13:01:00Z,NEW_YORK,2026-03-08,10,PICKUP,STANDARD,422,CUTOFF_PASSED
+CUT-014,Customer tier never relaxes cutoffs: PREMIUM is rejected identically,2026-03-02T15:01:00Z,CHICAGO,2026-03-02,11,DELIVERY,PREMIUM,422,CUTOFF_PASSED
