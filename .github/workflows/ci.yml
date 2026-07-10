@@ -36,6 +36,41 @@ jobs:
       - name: Parity tier
         run: mvn -B -ntp -pl api-tests verify -Denv=local-v1 -Dgroups=parity
 
+      # ---- Coverage dashboard -------------------------------------------------
+      # REPORTING ONLY — the generator never gates. Its exit code reflects
+      # generation success (2 = unusable inputs), never test outcomes; pass/fail
+      # enforcement lives exclusively in the mvn verify steps above and in
+      # scripts/validate_registry.py below. if: always() because the dashboard
+      # must publish on red runs — that is its purpose. Failsafe accumulates
+      # reports across the tier steps, so this sees smoke+regression+parity;
+      # it runs BEFORE the deliberately-red drift demo so the published artifact
+      # reflects the gating tiers' truth.
+      - name: Generate coverage dashboard
+        if: always()
+        run: |
+          python3 report-generator/generate.py \
+            --reports api-tests/target/failsafe-reports \
+            --registry test-registry.yaml \
+            --out dist/dashboard.html \
+            --env local-v1 \
+            --run-id "${{ github.run_number }}"
+          cp dist/dashboard.html dist/index.html   # Pages serves index.html
+
+      - name: Upload dashboard artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-dashboard
+          path: dist/dashboard.html
+
+      # Optional: publish dist/ to GitHub Pages on main. Disable by deleting this
+      # step and the publish-dashboard job below (see README, "Coverage dashboard").
+      - name: Upload Pages artifact
+        if: always() && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/
+
       # The deliberately-failing demo: prove parity actually catches the v2 contract
       # drift. This step passes only when the demo test FAILS.
       - name: Drift demo must go red
@@ -49,3 +84,25 @@ jobs:
       # The registry is the source of truth: every IT method registered, every entry real.
       - name: Registry validation
         run: python3 scripts/validate_registry.py
+
+      # Keeps the dashboard generator itself honest (parser/merge semantics).
+      - name: Report-generator unit tests
+        run: python3 -m unittest discover -s report-generator/tests
+
+  # Publishes the dashboard to GitHub Pages on main only (optional — safe to
+  # delete together with the "Upload Pages artifact" step; continue-on-error
+  # keeps CI green on forks/hosts where Pages is disallowed).
+  publish-dashboard:
+    if: always() && github.ref == 'refs/heads/main'
+    needs: gate
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
