@@ -5,3 +5,5 @@ target/
 *.iml
 .vscode/
 .DS_Store
+.jqwik-database
+dependency-reduced-pom.xml
