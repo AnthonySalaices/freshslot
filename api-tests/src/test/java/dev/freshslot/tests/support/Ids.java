@@ -27,16 +27,22 @@ public final class Ids {
 
     /** Timezone regions the API derives from ZIP prefixes (see docs/business-rules.md). */
     public enum ZipRegion {
-        NEW_YORK("1"),
-        CHICAGO("6"),
-        DENVER("80"),
-        PHOENIX("85"),      // no DST — the classic timezone edge
-        LOS_ANGELES("9");
+        NEW_YORK("1", "America/New_York"),
+        CHICAGO("6", "America/Chicago"),
+        DENVER("80", "America/Denver"),
+        PHOENIX("85", "America/Phoenix"),      // no DST — the classic timezone edge
+        LOS_ANGELES("9", "America/Los_Angeles");
 
         final String prefix;
+        private final String zoneId;
 
-        ZipRegion(String prefix) {
+        ZipRegion(String prefix, String zoneId) {
             this.prefix = prefix;
+            this.zoneId = zoneId;
+        }
+
+        public java.time.ZoneId zone() {
+            return java.time.ZoneId.of(zoneId);
         }
     }
 

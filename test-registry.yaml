@@ -1,0 +1,179 @@
+# FreshSlot test registry — the source of truth for what the gating suite covers.
+#
+# Every *IT test method in api-tests MUST be registered here, and every entry must
+# point at a test method that exists; scripts/validate_registry.py enforces both
+# directions in CI. Keep this file in the simple YAML subset the validator parses:
+# single-line scalar values, one 'tests' string-list per entry, 2/4/6-space indents.
+#
+# Fields
+#   id             stable identifier, unique across the file
+#   description    what behavior the entry guards, in one sentence
+#   source         the business rule being verified (docs/business-rules.md anchor)
+#   decision_table the CSV that drives the test, or null for non-table tests
+#   tests          fully-qualified test methods (Class#method) implementing the entry
+#   tier           smoke | regression | parity | drift-demo
+#   status         active | quarantined | deprecated
+#   last_verified  date this entry was last seen green (drift-demo: seen red by design)
+
+schema: freshslot-test-registry/v1
+tests:
+  - id: FS-SMOKE-001
+    description: Deployment is alive and one full customer journey (list, reserve, read, reschedule, cancel) completes
+    source: docs/business-rules.md#service-catalog
+    decision_table: null
+    tests:
+      - dev.freshslot.tests.smoke.SmokeIT#slotsAreOffered
+      - dev.freshslot.tests.smoke.SmokeIT#fullReservationLifecycle
+    tier: smoke
+    status: active
+    last_verified: 2026-07-10
+
+  - id: FS-AVAIL-001
+    description: Slot listing filters by cutoff, horizon, blackout and validates inputs, timezone-aware per ZIP
+    source: docs/business-rules.md#service-catalog
+    decision_table: api-tests/src/test/resources/decision-tables/slot-availability.csv
+    tests:
+      - dev.freshslot.tests.slotavailability.SlotAvailabilityIT#slotAvailability
+    tier: regression
+    status: active
+    last_verified: 2026-07-10
+
+  - id: FS-BLACKOUT-001
+    description: Holiday blackout dates offer no slots and reject reservations on every surface
+    source: docs/business-rules.md#holiday-blackouts
+    decision_table: api-tests/src/test/resources/decision-tables/blackout-dates.csv
+    tests:
+      - dev.freshslot.tests.slotavailability.BlackoutDatesIT#blackoutDates
+    tier: regression
+    status: active
+    last_verified: 2026-07-10
+
+  - id: FS-CUTOFF-001
+    description: Order cutoffs (DELIVERY 2h, PICKUP 1h, inclusive boundary) enforced in the slot's local timezone including DST edges
+    source: docs/business-rules.md#cutoff-windows
+    decision_table: api-tests/src/test/resources/decision-tables/cutoff-rules.csv
+    tests:
+      - dev.freshslot.tests.cutoffrules.CutoffRulesIT#cutoffRules
+    tier: regression
+    status: active
+    last_verified: 2026-07-10
+
+  - id: FS-CUTOFF-002
+    description: Property invariant that bookings succeed if and only if lead time meets the cutoff, across all five timezone regions
+    source: docs/business-rules.md#cutoff-windows
+    decision_table: null
+    tests:
+      - dev.freshslot.tests.cutoffrules.CutoffInvariantIT#cutoffIsEnforcedInEveryTimezone
+    tier: regression
+    status: active
+    last_verified: 2026-07-10
+
+  - id: FS-HORIZON-001
+    description: Booking horizon per customer tier (STANDARD 3 days, PREMIUM 7, inclusive) measured against the slot's local date
+    source: docs/business-rules.md#customer-tier-horizon
+    decision_table: api-tests/src/test/resources/decision-tables/tier-horizon.csv
+    tests:
+      - dev.freshslot.tests.cutoffrules.TierHorizonIT#tierHorizon
+    tier: regression
+    status: active
+    last_verified: 2026-07-10
+
+  - id: FS-CAP-001
+    description: Per-slot capacity limits fill to exactly capacity and reject overflow with SLOT_FULL
+    source: docs/business-rules.md#capacity-limits
+    decision_table: api-tests/src/test/resources/decision-tables/capacity-limits.csv
+    tests:
+      - dev.freshslot.tests.capacitymanagement.CapacityLimitsIT#capacityLimits
+    tier: regression
+    status: active
+    last_verified: 2026-07-10
+
+  - id: FS-CAP-002
+    description: Capacity lifecycle across calls, release on cancel exactly once, full slots vanish from availability, invalid slot ids answer 404
+    source: docs/business-rules.md#capacity-limits
+    decision_table: null
+    tests:
+      - dev.freshslot.tests.capacitymanagement.CapacityLifecycleIT#cancelReleasesCapacity
+      - dev.freshslot.tests.capacitymanagement.CapacityLifecycleIT#fullSlotVanishesFromAvailability
+      - dev.freshslot.tests.capacitymanagement.CapacityLifecycleIT#capacityForInvalidSlotIdIs404
+    tier: regression
+    status: active
+    last_verified: 2026-07-10
+
+  - id: FS-CAP-003
+    description: Property invariant that no booking pressure can push accepted bookings past capacity or break capacity arithmetic
+    source: docs/business-rules.md#capacity-limits
+    decision_table: null
+    tests:
+      - dev.freshslot.tests.capacitymanagement.CapacityInvariantIT#capacityIsNeverExceeded
+    tier: regression
+    status: active
+    last_verified: 2026-07-10
+
+  - id: FS-RESCH-001
+    description: Reschedule validates the target under all booking rules and preserves the original reservation on every failure
+    source: docs/business-rules.md#rescheduling
+    decision_table: api-tests/src/test/resources/decision-tables/reschedule-rules.csv
+    tests:
+      - dev.freshslot.tests.rescheduling.RescheduleRulesIT#rescheduleRules
+    tier: regression
+    status: active
+    last_verified: 2026-07-10
+
+  - id: FS-RESCH-002
+    description: Reschedule lifecycle rules, cancelled and unknown reservations are rejected, repeated moves chain rescheduledFrom
+    source: docs/business-rules.md#rescheduling
+    decision_table: null
+    tests:
+      - dev.freshslot.tests.rescheduling.RescheduleLifecycleIT#cancelledReservationCannotBeRescheduled
+      - dev.freshslot.tests.rescheduling.RescheduleLifecycleIT#unknownReservationIs404
+      - dev.freshslot.tests.rescheduling.RescheduleLifecycleIT#repeatedReschedulesChainHistory
+    tier: regression
+    status: active
+    last_verified: 2026-07-10
+
+  - id: FS-RESCH-003
+    description: Property invariant that no failed reschedule can orphan the original reservation or leak capacity
+    source: docs/business-rules.md#rescheduling
+    decision_table: null
+    tests:
+      - dev.freshslot.tests.rescheduling.RescheduleInvariantIT#failedRescheduleNeverOrphansTheOriginal
+    tier: regression
+    status: active
+    last_verified: 2026-07-10
+
+  - id: FS-CONTRACT-001
+    description: Raw JSON Schema pins (bypassing the DTOs) for the three integration-critical responses
+    source: docs/business-rules.md#contract-surfaces
+    decision_table: null
+    tests:
+      - dev.freshslot.tests.contracts.ContractSchemasIT#slotsResponseMatchesRawSchema
+      - dev.freshslot.tests.contracts.ContractSchemasIT#reservationMatchesRawSchema
+      - dev.freshslot.tests.contracts.ContractSchemasIT#capacityMatchesRawSchema
+    tier: regression
+    status: active
+    last_verified: 2026-07-10
+
+  - id: FS-PARITY-001
+    description: v1 and v2 deployments answer identically on undrifted surfaces, listings, reservations, rule rejections, errors
+    source: docs/business-rules.md#deployment-parity
+    decision_table: null
+    tests:
+      - dev.freshslot.tests.parity.ParityIT#slotAvailabilityParity
+      - dev.freshslot.tests.parity.ParityIT#reservationCreationParity
+      - dev.freshslot.tests.parity.ParityIT#ruleRejectionParity
+      - dev.freshslot.tests.parity.ParityIT#validationErrorParity
+      - dev.freshslot.tests.parity.ParityIT#notFoundParity
+    tier: parity
+    status: active
+    last_verified: 2026-07-10
+
+  - id: FS-PARITY-002
+    description: Deliberately failing demo, parity detects the v2 capacity field rename (reserved to reservedCount)
+    source: docs/business-rules.md#deployment-parity
+    decision_table: null
+    tests:
+      - dev.freshslot.tests.parity.ParityDriftDemoIT#capacityEndpointParityCatchesDrift
+    tier: drift-demo
+    status: active
+    last_verified: 2026-07-10

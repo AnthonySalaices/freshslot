@@ -1,0 +1,51 @@
+name: deploy-gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Build both modules
+        run: mvn -B -ntp package
+
+      - name: Start stub deployments (v1 current, v2 candidate-with-drift)
+        run: scripts/start-stubs.sh
+
+      # Tier 1 — smoke: is the deployment alive and able to serve one customer journey?
+      - name: Smoke tier against v1
+        run: mvn -B -ntp -pl api-tests verify -Denv=local-v1 -Dgroups=smoke
+
+      # Tier 2 — regression: every decision-table row, lifecycle test, schema pin, invariant.
+      - name: Full regression tier against v1
+        run: mvn -B -ntp -pl api-tests verify -Denv=local-v1 -Dgroups=regression
+
+      # Tier 3 — parity: v1 and v2 must answer identically on undrifted surfaces.
+      # (the drift-demo tag is excluded by default in the pom)
+      - name: Parity tier
+        run: mvn -B -ntp -pl api-tests verify -Denv=local-v1 -Dgroups=parity
+
+      # The deliberately-failing demo: prove parity actually catches the v2 contract
+      # drift. This step passes only when the demo test FAILS.
+      - name: Drift demo must go red
+        run: |
+          if mvn -B -ntp -pl api-tests verify -Denv=local-v1 -Dgroups=drift-demo -DexcludedGroups=none; then
+            echo "::error::Drift demo passed — the v2 contract drift went undetected"
+            exit 1
+          fi
+          echo "Drift demo failed as designed: parity caught the v2 field rename."
+
+      # The registry is the source of truth: every IT method registered, every entry real.
+      - name: Registry validation
+        run: python3 scripts/validate_registry.py

@@ -23,6 +23,9 @@
     <!-- Default environment; override with -Denv=<name> (reads src/test/resources/env/<name>.yaml).
          Test tier selection uses failsafe's native -Dgroups=smoke|regression|parity. -->
     <env>local-v1</env>
+    <!-- The deliberately-failing parity demo is excluded unless you ask for it:
+         run it with -Dgroups=drift-demo -DexcludedGroups=none -->
+    <excludedGroups>drift-demo</excludedGroups>
   </properties>
 
   <dependencies>
@@ -94,6 +97,7 @@
           <includes>
             <include>**/*IT.java</include>
           </includes>
+          <excludedGroups>${excludedGroups}</excludedGroups>
           <systemPropertyVariables>
             <!-- Which env/<name>.yaml to load; overridable with -Denv=... -->
             <env>${env}</env>
