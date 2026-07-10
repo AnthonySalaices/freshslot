@@ -148,11 +148,14 @@ def parse_reports(reports_dir: Path) -> tuple[dict[str, dict], dict]:
 
     Failsafe names each @ParameterizedTest invocation "method(Types...)[n]" and
     each jqwik/@Test case by its bare method name. Registry entries reference the
-    method, so invocations are normalized and AGGREGATED per method: the worse
-    outcome wins, times are summed, and per-outcome invocation counts are kept so
-    run totals still reflect every executed row.
+    method, so two levels apply:
+      1. per INVOCATION (classname + raw name): duplicates — rerun leftovers, or
+         the same case scattered across report files by parallel execution — are
+         collapsed, worse outcome wins;
+      2. per METHOD: distinct invocations aggregate (worse outcome wins, times
+         summed, per-outcome counts kept) so run totals reflect every executed row.
     """
-    tests: dict[str, dict] = {}
+    cases: dict[tuple[str, str], dict] = {}
     totals = {"suites": 0, "wallClockSec": 0.0}
 
     for xml_file in sorted(reports_dir.glob("*.xml")):
@@ -167,18 +170,25 @@ def parse_reports(reports_dir: Path) -> tuple[dict[str, dict], dict]:
             totals["wallClockSec"] += _time_attr(suite)
             for case in suite.iter("testcase"):
                 result = _parse_testcase(case, xml_file.name)
-                existing = tests.get(result["ref"])
-                if existing is None:
-                    tests[result["ref"]] = result
-                    continue
-                existing["invocations"] += 1
-                existing["timeSec"] = round(existing["timeSec"] + result["timeSec"], 3)
-                for outcome, n in result["counts"].items():
-                    existing["counts"][outcome] = existing["counts"].get(outcome, 0) + n
-                if _SEVERITY[result["status"]] > _SEVERITY[existing["status"]]:
-                    # Worse outcome wins; surface the failing invocation's identity.
-                    for field in ("status", "message", "detail", "displayName", "sourceFile"):
-                        existing[field] = result[field]
+                key = (result["classname"], result["displayName"])
+                prev = cases.get(key)
+                if prev is None or _SEVERITY[result["status"]] > _SEVERITY[prev["status"]]:
+                    cases[key] = result
+
+    tests: dict[str, dict] = {}
+    for result in cases.values():
+        existing = tests.get(result["ref"])
+        if existing is None:
+            tests[result["ref"]] = result
+            continue
+        existing["invocations"] += 1
+        existing["timeSec"] = round(existing["timeSec"] + result["timeSec"], 3)
+        for outcome, n in result["counts"].items():
+            existing["counts"][outcome] = existing["counts"].get(outcome, 0) + n
+        if _SEVERITY[result["status"]] > _SEVERITY[existing["status"]]:
+            # Worse outcome wins; surface the failing invocation's identity.
+            for field in ("status", "message", "detail", "displayName", "sourceFile"):
+                existing[field] = result[field]
     return tests, totals
 
 

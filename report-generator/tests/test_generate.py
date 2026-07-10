@@ -199,6 +199,9 @@ class TestReportsParse(unittest.TestCase):
             (Path(tmp) / "TEST-b.xml").write_text(ok)
             tests, _ = generate.parse_reports(Path(tmp))
         self.assertEqual(tests["com.x.YIT#t"]["status"], "failed")
+        # Rerun leftovers must not inflate totals: same invocation counted once.
+        self.assertEqual(tests["com.x.YIT#t"]["invocations"], 1)
+        self.assertEqual(tests["com.x.YIT#t"]["counts"], {"failed": 1})
 
 
 class TestMergeStates(unittest.TestCase):
