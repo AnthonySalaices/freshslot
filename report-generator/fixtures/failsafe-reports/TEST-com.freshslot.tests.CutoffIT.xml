@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report-3.0.xsd" version="3.0" name="com.freshslot.tests.CutoffIT" time="14.382" tests="3" errors="0" skipped="0" failures="1">
+  <properties>
+    <property name="java.runtime.name" value="OpenJDK Runtime Environment"/>
+    <property name="java.version" value="21.0.3"/>
+    <property name="freshslot.env" value="staging"/>
+  </properties>
+  <testcase name="afterCutoffOrderRollsToNextSlot" classname="com.freshslot.tests.CutoffIT" time="5.114"/>
+  <testcase name="beforeCutoffOrderKeepsSameDaySlot" classname="com.freshslot.tests.CutoffIT" time="4.207"/>
+  <testcase name="cutoffBoundaryExactMinuteRejected" classname="com.freshslot.tests.CutoffIT" time="5.061">
+    <failure message="Booking at the exact cutoff minute must be rejected ==&gt; expected: &lt;REJECTED&gt; but was: &lt;ACCEPTED&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: Booking at the exact cutoff minute must be rejected ==&gt; expected: &lt;REJECTED&gt; but was: &lt;ACCEPTED&gt;
+	at com.freshslot.tests.CutoffIT.cutoffBoundaryExactMinuteRejected(CutoffIT.java:118)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.platform.launcher.core.SessionPerRequestLauncher.execute(SessionPerRequestLauncher.java:53)
+</failure>
+  </testcase>
+</testsuite>

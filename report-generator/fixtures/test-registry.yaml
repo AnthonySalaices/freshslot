@@ -1,0 +1,161 @@
+# Fixture registry for report-generator unit tests.
+# Mirrors the REAL repo contract (see /test-registry.yaml + scripts/validate_registry.py):
+# top-level `schema:` + `tests:` wrapper, entries with id / description / source /
+# decision_table / tests / tier / status / last_verified,
+# status ∈ active|quarantined|deprecated, tier ∈ smoke|regression|parity|drift-demo.
+# The generator is deliberately more lenient than the upstream validator in one way:
+# an empty `tests` list is accepted and renders as a GAP instead of erroring —
+# the dashboard reports drift, it never gates.
+
+schema: freshslot-test-registry/v1
+tests:
+  - id: PRD-cutoff-001
+    description: Orders placed before the slot cutoff keep their same-day slot
+    source: FreshSlot PRD v2.3 §4.1 (Slot cutoffs)
+    decision_table: docs/decision-tables/cutoff-windows.md rows 1-6
+    tests:
+      - com.freshslot.tests.CutoffIT#afterCutoffOrderRollsToNextSlot
+      - com.freshslot.tests.CutoffIT#beforeCutoffOrderKeepsSameDaySlot
+    tier: smoke
+    status: active
+    last_verified: 2026-07-02
+
+  - id: PRD-cutoff-002
+    description: A booking attempted at the exact cutoff minute is rejected
+    source: FreshSlot PRD v2.3 §4.1.2 (Cutoff boundary semantics)
+    decision_table: docs/decision-tables/cutoff-windows.md rows 7-8
+    tests:
+      - com.freshslot.tests.CutoffIT#cutoffBoundaryExactMinuteRejected
+    tier: regression
+    status: active
+    last_verified: 2026-06-28
+
+  - id: PRD-cutoff-003
+    description: Store-holiday calendars pull the cutoff forward by one business day
+    source: FreshSlot PRD v2.3 §4.3 (Holiday handling)
+    decision_table: null
+    tests: []
+    tier: regression
+    status: active
+    last_verified: 2026-05-30
+
+  - id: PRD-cutoff-004
+    description: DST transitions shift the cutoff window with the store's local clock
+    source: FreshSlot PRD v2.3 §4.4 (Timezone rules)
+    decision_table: docs/decision-tables/cutoff-windows.md rows 9-12
+    tests:
+      - com.freshslot.tests.CutoffAdvancedIT#dstTransitionShiftsCutoffWindow
+    tier: regression
+    status: active
+    last_verified: 2026-06-01
+
+  - id: PRD-capacity-001
+    description: Booking a slot decrements remaining capacity; a full slot returns a conflict
+    source: FreshSlot PRD v2.3 §5.1 (Slot capacity)
+    decision_table: null
+    tests:
+      - com.freshslot.tests.CapacityIT#slotCapacityDecrementsOnBooking
+      - com.freshslot.tests.CapacityIT#overbookedSlotReturnsConflict
+    tier: smoke
+    status: active
+    last_verified: 2026-07-01
+
+  - id: PRD-capacity-002
+    description: Cancelling an order restores the slot's capacity within 60 seconds
+    source: FreshSlot PRD v2.3 §5.2 (Cancellation)
+    decision_table: null
+    tests:
+      - com.freshslot.tests.CapacityIT#capacityRestoredOnCancellation
+    tier: regression
+    status: active
+    last_verified: 2026-06-20
+
+  - id: PRD-capacity-003
+    description: Reserved-but-unpaid carts release their slot hold after 15 minutes
+    source: FreshSlot PRD v2.3 §5.4 (Soft holds)
+    decision_table: null
+    tests: []
+    tier: regression
+    status: active
+    last_verified: 2026-06-18
+
+  - id: PRD-capacity-004
+    description: v2 slot-grid endpoint returns a grid identical to v1 for all store types
+    source: FreshSlot PRD v2.3 §9.2 (v1/v2 migration — slots)
+    decision_table: null
+    tests:
+      - com.freshslot.tests.parity.SlotParityIT#v1AndV2ReturnIdenticalSlotGrid
+    tier: parity
+    status: active
+    last_verified: 2026-07-05
+
+  - id: PRD-pricing-001
+    description: Delivery fee applies when the basket is below the store minimum
+    source: FreshSlot PRD v2.3 §6.1 (Delivery fees)
+    decision_table: docs/decision-tables/delivery-fees.md rows 2-9
+    tests:
+      - com.freshslot.tests.PricingIT#deliveryFeeAppliedBelowBasketMinimum
+    tier: smoke
+    status: active
+    last_verified: 2026-07-03
+
+  - id: PRD-pricing-002
+    description: Gold-tier loyalty members get free delivery on any slot
+    source: FreshSlot PRD v2.3 §6.2 (Loyalty pricing)
+    decision_table: null
+    tests:
+      - com.freshslot.tests.PricingIT#freeDeliveryAtLoyaltyTierGold
+    tier: regression
+    status: active
+    last_verified: 2026-06-30
+
+  - id: PRD-pricing-003
+    description: v2 pricing engine quotes identical fees and promo stacking to v1
+    source: FreshSlot PRD v2.3 §9.3 (v1/v2 migration — pricing)
+    decision_table: docs/decision-tables/delivery-fees.md rows 10-14
+    tests:
+      - com.freshslot.tests.parity.PriceParityIT#v1AndV2QuoteSameDeliveryFee
+      - com.freshslot.tests.parity.PriceParityIT#v1AndV2ApplySamePromoStacking
+    tier: parity
+    status: active
+    last_verified: 2026-07-06
+
+  - id: PRD-pricing-004
+    description: Peak-slot surge multiplier is capped at 2.0x the base fee
+    source: FreshSlot PRD v2.3 §6.4 (Surge pricing)
+    decision_table: null
+    tests:
+      - com.freshslot.tests.PricingIT#surgeMultiplierCappedAtTwoX
+    tier: regression
+    status: quarantined
+    last_verified: 2026-04-18
+
+  - id: PRD-notify-001
+    description: Customers receive a cutoff reminder two hours before their slot cutoff
+    source: FreshSlot PRD v2.3 §7.1 (Reminders)
+    decision_table: null
+    tests:
+      - com.freshslot.tests.NotifyIT#cutoffReminderSentTwoHoursBeforeSlot
+    tier: regression
+    status: active
+    last_verified: 2026-06-26
+
+  - id: PRD-notify-002
+    description: Slot-change notifications include the new delivery window
+    source: FreshSlot PRD v2.3 §7.2 (Slot changes)
+    decision_table: null
+    tests:
+      - com.freshslot.tests.NotifyIT#slotChangeNotificationIncludesNewWindow
+    tier: smoke
+    status: active
+    last_verified: 2026-06-27
+
+  - id: PRD-notify-003
+    description: SMS fallback when push delivery fails (channel retired 2025-Q4)
+    source: FreshSlot PRD v1.8 §7.5 (SMS fallback)
+    decision_table: null
+    tests:
+      - com.freshslot.tests.NotifySmsIT#smsFallbackOnPushFailure
+    tier: regression
+    status: deprecated
+    last_verified: 2025-11-02
