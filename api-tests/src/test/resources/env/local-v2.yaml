@@ -1,0 +1,15 @@
+# Environment: local stub, candidate deployment (v2).
+# v2 carries a deliberate contract drift on GET /v1/capacity/{slotId}
+# (reserved -> reservedCount). Running the regression tier against this env
+# demonstrates which tests catch drift (raw-JSON schema) and which are blind
+# to it (DTO-based) — see README, "Why raw-JSON schema assertions".
+baseUrl: http://localhost:8082
+
+parityBaseUrl: http://localhost:8081
+
+timeouts:
+  connectMillis: 5000
+  readMillis: 10000
+
+credentials:
+  apiTokenEnvVar: FRESHSLOT_API_TOKEN

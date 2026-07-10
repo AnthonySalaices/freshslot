@@ -1,0 +1,23 @@
+# Two stub instances: the "current" deployment (v1) and the "candidate" (v2).
+# v2 is identical except one deliberate contract drift on GET /v1/capacity/{slotId}
+# (reserved -> reservedCount), which the parity demo test is designed to catch.
+services:
+  freshslot-v1:
+    build:
+      context: .
+      dockerfile: stub-server/Dockerfile
+    environment:
+      FRESHSLOT_PORT: "8081"
+      FRESHSLOT_VERSION: v1
+    ports:
+      - "8081:8081"
+
+  freshslot-v2:
+    build:
+      context: .
+      dockerfile: stub-server/Dockerfile
+    environment:
+      FRESHSLOT_PORT: "8082"
+      FRESHSLOT_VERSION: v2   # drift=auto turns the capacity drift ON for v2
+    ports:
+      - "8082:8082"

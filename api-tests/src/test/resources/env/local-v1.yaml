@@ -1,0 +1,17 @@
+# Environment: local stub, current deployment (v1).
+# Selected with -Denv=local-v1 (the default).
+baseUrl: http://localhost:8081
+
+# Parity mode fires every request at baseUrl AND parityBaseUrl and diffs the responses.
+parityBaseUrl: http://localhost:8082
+
+timeouts:
+  # Aggressive on purpose: a gating suite should fail fast, not hang a pipeline.
+  connectMillis: 5000
+  readMillis: 10000
+
+credentials:
+  # The NAME of the environment variable holding the bearer token for this env —
+  # never the secret itself. The local stub requires no auth, so it is fine for
+  # the variable to be unset here; against a real deployment it must be set.
+  apiTokenEnvVar: FRESHSLOT_API_TOKEN
