@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report-3.0.xsd" version="3.0" name="com.freshslot.tests.parity.PriceParityIT" time="22.951" tests="2" errors="0" skipped="0" failures="1">
+  <properties>
+    <property name="java.version" value="21.0.3"/>
+    <property name="freshslot.env" value="staging"/>
+  </properties>
+  <testcase name="v1AndV2QuoteSameDeliveryFee" classname="com.freshslot.tests.parity.PriceParityIT" time="12.348">
+    <failure message="v2 delivery-fee quote diverges from v1 for basket fixture #7 (peak slot, loyalty=none) ==&gt; expected: &lt;4.99&gt; but was: &lt;5.49&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: v2 delivery-fee quote diverges from v1 for basket fixture #7 (peak slot, loyalty=none) ==&gt; expected: &lt;4.99&gt; but was: &lt;5.49&gt;
+	at com.freshslot.tests.parity.PriceParityIT.v1AndV2QuoteSameDeliveryFee(PriceParityIT.java:74)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+</failure>
+  </testcase>
+  <testcase name="v1AndV2ApplySamePromoStacking" classname="com.freshslot.tests.parity.PriceParityIT" time="10.603"/>
+</testsuite>

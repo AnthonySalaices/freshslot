@@ -14,6 +14,7 @@ your own API and keep the machinery.
 │                  Exists so the suite runs green out of the box, and so parity
 │                  mode has two targets: v1, and v2 with one deliberate contract drift.
 ├── api-tests/     THE POINT OF THE REPO — the black-box gating suite.
+├── report-generator/           Coverage dashboard: Failsafe XML + registry → one HTML file.
 ├── docs/business-rules.md      The normative rule set the tables encode.
 ├── test-registry.yaml          Source of truth: every test, registered and described.
 ├── scripts/validate_registry.py  CI gate: registry ⇆ codebase, both directions.
@@ -138,6 +139,60 @@ but retrying functional calls converts real defects into flakiness, which is fat
 a gate people must trust. HTTP timeouts are aggressive (5s connect / 10s read, per env
 yaml) — a gating suite should fail fast, not hang a pipeline.
 
+### The coverage dashboard
+
+Every run can be flattened into one self-contained HTML file that answers the
+questions raw Failsafe XML can't: `report-generator/generate.py` (Python 3.11+
+stdlib, nothing to install) merges the JUnit XML with `test-registry.yaml` and
+renders five views —
+
+- **Run Summary** — pass/fail/skip totals per tier, wall clock, executed cases vs
+  test methods (each decision-table row and jqwik try counts individually);
+- **Requirement Status** — every registry entry as a live PASSING / FAILING /
+  NOT RUN / GAP card, failing ones sorted to the top and expanded with the failure
+  message and stack inline, linked to its rule source and decision table;
+- **Coverage by Feature** — covered% and passing% bars per feature (derived from
+  the registry id's second segment: `FS-CUTOFF-001` → `cutoff`);
+- **Parity** — the migration view: parity-tier requirements plus the drift-demo
+  entry, so a v1→v2 divergence is visible as a red card here;
+- **Risk & Staleness** — coverage gaps, entries not verified within
+  `--stale-days` (default 30), quarantined entries, and deprecated ones.
+
+Tests that ran but have no registry entry are never silently dropped — they land
+in an **Unregistered tests** footer (registry drift; `validate_registry.py` will
+fail CI on the same condition).
+
+Local generation is two commands (stubs already up):
+
+```bash
+mvn -B -pl api-tests clean verify -Denv=local-v1     # clean: failsafe reports accumulate
+python3 report-generator/generate.py \
+  --reports api-tests/target/failsafe-reports \
+  --registry test-registry.yaml \
+  --out dist/dashboard.html --env local-v1
+# open dist/dashboard.html — works from file://, no external assets
+```
+
+CI publishes it on **every** run — red or green (`if: always()`); a gating suite's
+report is most needed when the gate is down. Grab the `coverage-dashboard`
+artifact from any workflow run, or the GitHub Pages copy for `main` at
+`https://<owner>.github.io/<repo>/`. To disable Pages publishing (e.g. your host
+disallows Pages), delete the "Upload Pages artifact" step and the
+`publish-dashboard` job from `ci.yml` — the artifact upload is independent and
+keeps working.
+
+**The generator never gates.** Its exit code reflects generation success only
+(2 = unusable inputs); test pass/fail enforcement lives exclusively in
+`mvn verify` and `scripts/validate_registry.py`. Merge semantics worth knowing:
+`<error>` counts as FAILING (an infrastructure blow-up must not read as "not
+run"); skipped tests make their requirement NOT RUN (a skip is not evidence);
+a requirement is PASSING only if *every* linked test ran green; when the same
+test appears twice, the worse outcome wins; parameterized invocations
+(`method(Types)[n]`) are aggregated onto their method, which is what registry
+entries reference. One caveat: "wall clock" sums Failsafe's per-suite times, so
+under this suite's 8-way parallelism it overstates elapsed time — read it as CPU
+time.
+
 ### Parallelism and test data
 
 The whole suite runs concurrently (`junit-platform.properties`, fixed parallelism 8).
@@ -167,9 +222,11 @@ differs, edit the tables, not the executors.
 ## CI
 
 `.github/workflows/ci.yml` runs the full gate on every push/PR: build both modules →
-start v1+v2 → smoke → regression → parity (drift demo excluded) → **assert the drift
-demo fails** → registry validation. A red drift-demo step is the pipeline proving the
-parity tooling works.
+start v1+v2 → smoke → regression → parity (drift demo excluded) → **generate + upload
+the coverage dashboard** (`if: always()`, so it publishes on red runs too) → **assert
+the drift demo fails** → registry validation → the generator's own unit tests. A red
+drift-demo step is the pipeline proving the parity tooling works. On `main`, a
+follow-up job additionally publishes the dashboard to GitHub Pages.
 
 ## License
 

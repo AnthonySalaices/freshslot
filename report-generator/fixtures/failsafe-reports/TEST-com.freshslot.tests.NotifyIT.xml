@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report-3.0.xsd" version="3.0" name="com.freshslot.tests.NotifyIT" time="7.318" tests="2" errors="0" skipped="0" failures="0">
+  <properties>
+    <property name="java.version" value="21.0.3"/>
+    <property name="freshslot.env" value="staging"/>
+  </properties>
+  <testcase name="cutoffReminderSentTwoHoursBeforeSlot" classname="com.freshslot.tests.NotifyIT" time="4.113"/>
+  <testcase name="slotChangeNotificationIncludesNewWindow" classname="com.freshslot.tests.NotifyIT" time="3.205"/>
+</testsuite>
