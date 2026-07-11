@@ -31,7 +31,7 @@ TOOL_VERSION = "1.1.0"
 # The registry contract is owned by the repo (enforced upstream by
 # scripts/validate_registry.py); this tool accepts exactly that shape.
 REQUIRED_KEYS = ("id", "description", "source", "tier", "status", "last_verified")
-VALID_TIERS = ("smoke", "regression", "parity", "drift-demo")
+VALID_TIERS = ("smoke", "regression", "extended", "parity", "drift-demo")
 VALID_STATUSES = ("active", "quarantined", "deprecated")
 
 # Sort weight for requirement states: failing and gap rows float to the top.
@@ -327,8 +327,8 @@ def build_payload(registry: list[dict], tests: dict[str, dict], totals: dict,
             bucket["total"] += n
             bucket[{"passed": "passed", "failed": "failed", "error": "failed",
                     "skipped": "skipped"}[outcome]] += n
-    tier_rank = {"smoke": 0, "regression": 1, "parity": 2, "drift-demo": 3,
-                 "unregistered": 4}
+    tier_rank = {"smoke": 0, "regression": 1, "extended": 2, "parity": 3, "drift-demo": 4,
+                 "unregistered": 5}
     by_tier_list = sorted(by_tier.values(), key=lambda b: tier_rank.get(b["tier"], 9))
 
     stale_reqs = [r for r in active if r["stale"]]
