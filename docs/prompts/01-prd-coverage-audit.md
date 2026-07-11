@@ -98,8 +98,16 @@ every requirement; never claim coverage you cannot point to a scenario for.
 - Every step-4 CSV must load in this repo's executors unchanged — same header
   discipline as `decision-tables/*.csv`. If it doesn't, reject and re-ask; do
   not adapt an executor to a malformed table.
-- "??" cells and flagged contradictions are the audit's most valuable output —
-  route them to the PRD owner before writing any test.
+- "??" cells and flagged contradictions are the audit's most valuable output.
+  Resolution ladder, in order: (1) the PRD owner answers; (2) the DEPLOYED
+  system's current behavior is the de-facto spec — probe it, fill the cell,
+  and mark the row's description "(de facto, probed [DATE], confirmed by
+  [OWNER])" so the value is a recorded decision, not an assumption; (3) if
+  neither is available the row ships as "??" and the case is a documented
+  coverage hole, never a guessed assertion. Expect non-engineer PRDs to
+  produce MANY "??" cells on exact numbers (hours, limits, inclusivity) —
+  that is the audit working, not failing; each answer gets pinned in a row
+  once and never re-litigated.
 - The step-2 verdicts are claims, not facts. Spot-check a sample of COVERED
   rows against the actual scenarios before trusting the matrix.
 - Feed the accepted tables into prompt `02` (new suite) or op 4 of prompt `03`

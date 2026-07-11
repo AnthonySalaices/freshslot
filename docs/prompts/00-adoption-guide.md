@@ -76,6 +76,17 @@ gherkin inventory rather than `.feature` files (that is what it is for — it is
 five-file fallback plus one pasted decision table is the minimum viable
 reference set.
 
+**The artifacts are the memory — do not rely on session context.** Nothing in
+this workflow assumes the assistant remembers previous sessions (wrappers
+reset; models rotate). All state lives in machine-checked files: the decision
+tables ARE the test cases, `test-registry.yaml` is the inventory of what
+exists and why, the gherkin inventory is the frozen record of legacy coverage,
+and prompt 01's matrix is the living gap list. To resume in a fresh session,
+re-paste three things — the registry, the feature area's decision table(s),
+and the remaining gap list — and continue. Treat any test case that exists
+only in chat history as not existing: land it in a CSV + registry entry in
+the same session it was decided, or expect to lose it.
+
 ## Operating principles (the ones that keep the gate trusted)
 
 - **CI decides; local explains.** The pipeline run is the source of truth;
