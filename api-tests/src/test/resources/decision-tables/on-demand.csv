@@ -1,0 +1,18 @@
+caseId,description,operation,store,dateSpec,clockDaysBefore,clockLocalTime,setupStarts,startHHmm,tier,alienField,expectedStatus,expectedErrorCode,expectedWindowCount,expectedFirstStart,expectedLastStart,expectedSurge,expectedTotal
+OND-001,A same-day dispatch window books from early morning,BOOK,STORE_0785,,0,06:00,,1000,STANDARD,,201,,,,,0.00,7.99
+OND-002,Tomorrow is beyond the on-demand horizon for STANDARD,BOOK,STORE_0785,,1,09:00,,1000,STANDARD,,422,HORIZON_EXCEEDED,,,,,
+OND-003,PREMIUM gets no extra on-demand distance either,BOOK,STORE_0101,,1,09:00,,1000,PREMIUM,,422,HORIZON_EXCEEDED,,,,,
+OND-004,A weekday offers exactly the six even-hour 2-hour windows,LIST,STORE_0785,MONDAY,0,06:00,,,STANDARD,,200,,6,08:00,18:00,,
+OND-005,A default Sunday offers exactly four windows (10-12 through 16-18),LIST,STORE_0785,SUNDAY,0,09:00,,,STANDARD,,200,,4,10:00,16:00,,
+OND-006,Tomorrow lists 200 with zero windows,LIST,STORE_0785,,1,09:00,,,STANDARD,,200,,0,,,,
+OND-007,The 12-14 window sells at exactly 13:30 (end minus 30 inclusive),BOOK,STORE_0940,,0,13:30,,1200,STANDARD,,201,,,,,0.00,7.99
+OND-008,At 13:31 the 12-14 window is gone,BOOK,STORE_0940,,0,13:31,,1200,STANDARD,,422,CUTOFF_PASSED,,,,,
+OND-009,The 18-20 window is the last order of the day at 19:30,BOOK,STORE_0101,,0,19:30,,1800,STANDARD,,201,,,,,0.00,7.99
+OND-010,Surge stays 0.00 below 50% utilization (U=2 of P=6),BOOK,STORE_0460,,0,06:00,1000;1000,1000,STANDARD,,201,,,,,0.00,7.99
+OND-011,U=3 crosses the 50% threshold exactly (2U >= P) — surge 2.00,BOOK,STORE_0460,,0,06:00,1000;1000;1000,1000,STANDARD,,201,,,,,2.00,9.99
+OND-012,PREMIUM pays the same surge with the base waived,BOOK,STORE_0101,,0,06:00,1000;1000;1000,1000,PREMIUM,,201,,,,,2.00,2.00
+OND-013,U=5 crosses the 75% threshold exactly (4U >= 3P) — surge 5.00,BOOK,STORE_0460,,0,06:00,0800;0800;0800;0800;1000,1000,STANDARD,,201,,,,,5.00,12.99
+OND-014,U=P kills the window outright (POOL_EXHAUSTED),BOOK,STORE_0785,,0,06:00,0800;0800;0800;0800;1000;1000,1000,STANDARD,,409,POOL_EXHAUSTED,,,,,
+OND-015,Fees are frozen at booking while later demand pushes the quote up,FROZEN,STORE_0940,,0,06:00,1000;1000;1000,1000,STANDARD,,201,,,,,0.00,7.99
+OND-016,payloadLbs is an alien field on ON_DEMAND,BOOK,STORE_0785,,0,06:00,,1000,STANDARD,payloadLbs,400,VALIDATION_ERROR,,,,,
+OND-017,rxRef is an alien field on ON_DEMAND,BOOK,STORE_0785,,0,06:00,,1000,STANDARD,rxRef,400,VALIDATION_ERROR,,,,,

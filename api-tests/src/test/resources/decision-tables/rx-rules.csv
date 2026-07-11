@@ -1,0 +1,20 @@
+caseId,description,operation,store,storeB,tier,controlled,idVerificationRequired,signatureRequired,rxRefSpec,clockDaysBefore,clockLocalTime,startHHmm,expectedStatus,expectedErrorCode,expectedIdVerification
+RXR-001,A plain RX order books and echoes the compliance flags,BOOK,STORE_0101,,STANDARD,,,,VALID,2,09:00,1400,201,,true
+RXR-002,idVerificationRequired false is honored when requested,BOOK,STORE_0940,,STANDARD,,false,,VALID,2,09:00,1400,201,,false
+RXR-003,signatureRequired cannot be disabled,BOOK,STORE_0101,,STANDARD,,,false,VALID,2,09:00,1400,400,VALIDATION_ERROR,
+RXR-004,Missing rxRef is malformed,BOOK,STORE_0101,,STANDARD,,,,MISSING,2,09:00,1400,400,VALIDATION_ERROR,
+RXR-005,An rxRef past 32 characters is malformed,BOOK,STORE_0101,,STANDARD,,,,TOO_LONG,2,09:00,1400,400,VALIDATION_ERROR,
+RXR-006,The third concurrent order exhausts the 2-pharmacist pool,POOL_THIRD,STORE_0850,,STANDARD,,,,VALID,2,09:00,1400,409,POOL_EXHAUSTED,
+RXR-007,A controlled order books 2 days ahead for STANDARD,BOOK,STORE_0101,,STANDARD,true,,,VALID,2,09:00,1400,201,,true
+RXR-008,A controlled order 3 days ahead exceeds the controlled horizon,BOOK,STORE_0101,,STANDARD,true,,,VALID,3,09:00,1400,422,HORIZON_EXCEEDED,
+RXR-009,A controlled order books 2 days ahead for PREMIUM too,BOOK,STORE_0940,,PREMIUM,true,,,VALID,2,09:00,1400,201,,true
+RXR-010,PREMIUM buys no extra controlled distance (3 days rejected),BOOK,STORE_0940,,PREMIUM,true,,,VALID,3,09:00,1400,422,HORIZON_EXCEEDED,
+RXR-011,A non-controlled PREMIUM order keeps its full 7-day horizon,BOOK,STORE_0940,,PREMIUM,,,,VALID,7,09:00,1400,201,,true
+RXR-012,A non-controlled STANDARD order books at its 3-day horizon boundary,BOOK,STORE_0101,,STANDARD,,,,VALID,3,09:00,1400,201,,true
+RXR-013,A second active controlled order is blocked across stores,SECOND,STORE_0101,STORE_0940,STANDARD,true,,,VALID,2,09:00,1400,409,RX_LIMIT,
+RXR-014,Cancelling the first controlled order frees the allowance,CANCEL_FREES,STORE_0101,STORE_0940,STANDARD,true,,,VALID,2,09:00,1400,201,,
+RXR-015,Non-controlled orders never trip the one-active limit,SECOND,STORE_0460,STORE_0940,STANDARD,,,,VALID,2,09:00,1400,201,,
+RXR-016,A controlled reservation never reschedules — even one hour later,RESCHEDULE,STORE_0101,,STANDARD,true,,,VALID,2,09:00,1400,422,RX_RESCHEDULE_FORBIDDEN,
+RXR-017,A non-controlled reservation reschedules normally (same type),RESCHEDULE,STORE_0101,,STANDARD,,,,VALID,2,09:00,1400,200,,
+RXR-018,Booking exactly 4 hours before start (inclusive boundary),BOOK,STORE_0850,,STANDARD,,,,VALID,0,10:00,1400,201,,true
+RXR-019,One minute inside the 4-hour cutoff,BOOK,STORE_0850,,STANDARD,,,,VALID,0,10:01,1400,422,CUTOFF_PASSED,

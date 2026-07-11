@@ -1,0 +1,23 @@
+caseId,description,operation,store,dateSpec,startHHmm,payloadLbs,dropoffLat,dropoffLon,weather,clockDaysBefore,clockLocalTime,expectedStatus,expectedErrorCode,expectedWindowCount,expectedFirstStart,expectedLastStart,expectedGrounded,expectedWeather
+DRN-001,Payload of exactly 5.00 lbs books (inclusive boundary),BOOK,STORE_0202,,1000,5.00,42.3505,-71.0763,,2,09:00,201,,,,,,
+DRN-002,Payload of 5.01 lbs exceeds the drone limit,BOOK,STORE_0202,,1000,5.01,42.3505,-71.0763,,2,09:00,422,PAYLOAD_EXCEEDED,,,,,
+DRN-003,Payload with more than 2 decimals is malformed,BOOK,STORE_0202,,1000,5.001,42.3505,-71.0763,,2,09:00,400,VALIDATION_ERROR,,,,,
+DRN-004,Missing payload,BOOK,STORE_0202,,1000,,42.3505,-71.0763,,2,09:00,400,VALIDATION_ERROR,,,,,
+DRN-005,Raw 9.9979 mi rounds to 10.00 and books,BOOK,STORE_0202,,1000,1.00,42.5024,-71.0637,,2,09:00,201,,,,,,
+DRN-006,Raw 10.0048 mi rounds HALF_UP to 10.00 — the rounding saves it,BOOK,STORE_0202,,1000,1.00,42.5025,-71.0637,,2,09:00,201,,,,,,
+DRN-007,Raw 10.0117 mi rounds to 10.01 and is out of range,BOOK,STORE_0202,,1000,1.00,42.5026,-71.0637,,2,09:00,422,OUT_OF_RANGE,,,,,
+DRN-008,January daylight envelope is 08:00-17:00 (last start 16:00),LIST,STORE_0202,JANUARY,,,,,,2,09:00,200,,9,08:00,16:00,false,CLEAR
+DRN-009,A January 17:00 start does not exist,BOOK,STORE_0202,JANUARY,1700,1.00,42.3505,-71.0763,,2,09:00,404,SLOT_NOT_FOUND,,,,,
+DRN-010,In June the 19:00 FAA curfew binds before dusk (last start 18:00),LIST,STORE_0202,JUNE,,,,,,2,09:00,200,,11,08:00,18:00,false,CLEAR
+DRN-011,A June 18:00 flight ends exactly at the curfew and books,BOOK,STORE_0202,JUNE,1800,1.00,42.3505,-71.0763,,2,09:00,201,,,,,,
+DRN-012,A 19:00 start would land past the curfew in any month,BOOK,STORE_0202,JUNE,1900,1.00,42.3505,-71.0763,,2,09:00,404,SLOT_NOT_FOUND,,,,,
+DRN-013,RAIN flies (not in the grounding set),BOOK,STORE_0202,,1000,1.00,42.3505,-71.0763,RAIN,0,07:00,201,,,,,,
+DRN-014,SNOW grounds a same-day flight,BOOK,STORE_0202,,1000,1.00,42.3505,-71.0763,SNOW,0,07:00,422,WEATHER_GROUNDED,,,,,
+DRN-015,HIGH_WINDS ground a same-day flight,BOOK,STORE_0202,,1000,1.00,42.3505,-71.0763,HIGH_WINDS,0,07:00,422,WEATHER_GROUNDED,,,,,
+DRN-016,THUNDERSTORM grounds a same-day flight,BOOK,STORE_0202,,1000,1.00,42.3505,-71.0763,THUNDERSTORM,0,07:00,422,WEATHER_GROUNDED,,,,,
+DRN-017,FOG grounds a same-day flight,BOOK,STORE_0202,,1000,1.00,42.3505,-71.0763,FOG,0,07:00,422,WEATHER_GROUNDED,,,,,
+DRN-018,Weather grounds today only — tomorrow books under HIGH_WINDS,BOOK,STORE_0202,,1000,1.00,42.3505,-71.0763,HIGH_WINDS,1,09:00,201,,,,,,
+DRN-019,An unknown weather condition is malformed,BOOK,STORE_0202,,1000,1.00,42.3505,-71.0763,HAIL,0,07:00,400,VALIDATION_ERROR,,,,,
+DRN-020,A grounded same-day listing is empty and flagged,LIST,STORE_0202,,,,,,FOG,0,07:00,200,,0,,,true,FOG
+DRN-021,Booking exactly 30 minutes before start (inclusive boundary),BOOK,STORE_0202,,1000,1.00,42.3505,-71.0763,,0,09:30,201,,,,,,
+DRN-022,One minute inside the 30-minute cutoff,BOOK,STORE_0202,,1000,1.00,42.3505,-71.0763,,0,09:31,422,CUTOFF_PASSED,,,,,

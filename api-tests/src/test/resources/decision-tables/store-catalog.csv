@@ -1,0 +1,25 @@
+caseId,description,operation,store,targetStoreId,zip,serviceType,dateSpec,clockDaysBefore,clockLocalTime,startHHmm,expectedStatus,expectedErrorCode,expectedStoreId,expectedTimezone,expectedWindowCount,expectedFirstStart,expectedLastStart,expectedBlackout,expectedStoreClosed
+STO-001,A served zip plus offered type resolves to its store,RESOLVE,,,60606,AUTO_CARE,,,,,200,,store-0460,,,,,,
+STO-002,The v1 pair resolves through the same catalog (60601 DELIVERY),RESOLVE,,,60601,DELIVERY,,,,,200,,store-0460,,,,,,
+STO-003,A zip no store serves is out of area,RESOLVE,,,99999,DELIVERY,,,,,404,OUT_OF_AREA,,,,,,,
+STO-004,A served zip whose store lacks the type is out of area too,RESOLVE,,,10011,DRONE_DELIVERY,,,,,404,OUT_OF_AREA,,,,,,,
+STO-005,The literal DRONE stays a rejected name on resolve,RESOLVE,,,60601,DRONE,,,,,400,VALIDATION_ERROR,,,,,,,
+STO-006,Unknown store id,STORE_GET,,store-9999,,,,,,,404,STORE_NOT_FOUND,,,,,,,
+STO-007,Store record carries the zone derived from the store zip,STORE_GET,,store-0850,,,,,,,200,,store-0850,America/Phoenix,,,,,
+STO-008,Availability for a type the store lacks,LIST,STORE_0101,,,DRONE_DELIVERY,MONDAY,2,09:00,,422,SERVICE_NOT_OFFERED,,,,,,,
+STO-009,Sunday hours shrink the hourly grid to 09:00-18:00 starts,LIST,STORE_0460,,,RX_DELIVERY,SUNDAY,2,09:00,,200,,,,10,09:00,18:00,false,false
+STO-010,A weekday offers the full 12-start pool-hour grid,LIST,STORE_0460,,,RX_DELIVERY,MONDAY,2,09:00,,200,,,,12,08:00,19:00,false,false
+STO-011,The v1 pair keeps its frozen 13-start day on the v2 surface,LIST,STORE_0785,,,DELIVERY,MONDAY,2,09:00,,200,,,,13,08:00,20:00,false,false
+STO-012,Zip-resolved availability behaves like the store-scoped read,LIST_ZIP,STORE_0460,,60611,RX_DELIVERY,MONDAY,2,09:00,,200,,store-0460,,12,08:00,19:00,false,false
+STO-013,Christmas Eve reduced hours cut every store's day at a 15:00 last start,LIST,STORE_0460,,,DELIVERY,2026-12-24,2,09:00,,200,,,,8,08:00,15:00,false,false
+STO-014,Booking a window the reduced hours omit,BOOK,STORE_0460,,,RX_DELIVERY,2026-12-24,2,09:00,1600,422,STORE_CLOSED,,,,,,,
+STO-015,The day before Christmas Eve is a normal day,LIST,STORE_0460,,,RX_DELIVERY,2026-12-23,2,09:00,,200,,,,12,08:00,19:00,false,false
+STO-016,Full-day closure answers storeClosed not blackout,LIST,STORE_0850,,,RX_DELIVERY,2026-09-07,2,09:00,,200,,,,0,,,false,true
+STO-017,Booking at the closed store,BOOK,STORE_0850,,,RX_DELIVERY,2026-09-07,2,09:00,1000,422,STORE_CLOSED,,,,,,,
+STO-018,Other stores are unaffected by store-0850's closure day,LIST,STORE_0460,,,RX_DELIVERY,2026-09-07,2,09:00,,200,,,,12,08:00,19:00,false,false
+STO-019,A global blackout flags blackout with zero windows for every store,LIST,STORE_0460,,,RX_DELIVERY,2026-11-26,2,09:00,,200,,,,0,,,true,false
+STO-020,v1 firewall: the literal DRONE is still rejected on v1,V1_SLOTS,STORE_0460,,60601,DRONE,MONDAY,2,09:00,,400,VALIDATION_ERROR,,,,,,,
+STO-021,v1 firewall: DRONE_DELIVERY never reaches v1,V1_SLOTS,STORE_0460,,60601,DRONE_DELIVERY,MONDAY,2,09:00,,400,VALIDATION_ERROR,,,,,,,
+STO-022,v1 firewall: RX_DELIVERY never reaches v1,V1_SLOTS,STORE_0460,,60601,RX_DELIVERY,MONDAY,2,09:00,,400,VALIDATION_ERROR,,,,,,,
+STO-023,v1 firewall: ON_DEMAND never reaches v1,V1_SLOTS,STORE_0460,,60601,ON_DEMAND,MONDAY,2,09:00,,400,VALIDATION_ERROR,,,,,,,
+STO-024,v1 firewall: AUTO_CARE never reaches v1,V1_SLOTS,STORE_0460,,60601,AUTO_CARE,MONDAY,2,09:00,,400,VALIDATION_ERROR,,,,,,,

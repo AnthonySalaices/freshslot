@@ -1,0 +1,19 @@
+caseId,description,operation,store,dateSpec,serviceCode,setupSpec,startHHmm,clockDaysBefore,clockLocalTime,rescheduleTarget,alienField,expectedStatus,expectedErrorCode,expectedEndTime,expectedWindowCount,expectedFirstStart,expectedLastStart
+CAR-001,An oil change books on the hourly grid,BOOK,STORE_0785,,OIL_CHANGE,,1000,2,09:00,,,201,,11:00,,,
+CAR-002,An unknown service code is malformed,BOOK,STORE_0785,,WAX_JOB,,1000,2,09:00,,,400,VALIDATION_ERROR,,,,
+CAR-003,A missing service code is malformed,BOOK,STORE_0785,,,,1000,2,09:00,,,400,VALIDATION_ERROR,,,,
+CAR-004,A 17:00 full detail ends exactly at the 20:00 grid end,BOOK,STORE_0202,,FULL_DETAIL,,1700,2,09:00,,,201,,20:00,,,
+CAR-005,An 18:00 full detail does not exist on the grid,BOOK,STORE_0202,,FULL_DETAIL,,1800,2,09:00,,,404,SLOT_NOT_FOUND,,,,
+CAR-006,A Sunday 16:00 full detail ends exactly at closing,BOOK,STORE_0940,SUNDAY,FULL_DETAIL,,1600,2,09:00,,,201,,19:00,,,
+CAR-007,A Sunday 17:00 full detail dies at closing time,BOOK,STORE_0940,SUNDAY,FULL_DETAIL,,1700,2,09:00,,,422,STORE_CLOSED,,,,
+CAR-008,Three 10:00 brake jobs lock the 10:00 hour,BOOK,STORE_0460,,OIL_CHANGE,BRAKE_SERVICE@1000;BRAKE_SERVICE@1000;BRAKE_SERVICE@1000,1000,2,09:00,,,409,POOL_EXHAUSTED,,,,
+CAR-009,The brake jobs lock their second covered hour too,BOOK,STORE_0460,,OIL_CHANGE,BRAKE_SERVICE@1000;BRAKE_SERVICE@1000;BRAKE_SERVICE@1000,1100,2,09:00,,,409,POOL_EXHAUSTED,,,,
+CAR-010,Past the brake span the bays are free again,BOOK,STORE_0460,,OIL_CHANGE,BRAKE_SERVICE@1000;BRAKE_SERVICE@1000;BRAKE_SERVICE@1000,1200,2,09:00,,,201,,13:00,,,
+CAR-011,Cancelling a 3-hour detail frees one bay in each hour exactly once,CANCEL_RELEASE,STORE_0202,,FULL_DETAIL,,1000,2,09:00,,,204,,,,,
+CAR-012,A reschedule toward another service type is locked at validation,RESCHEDULE_CROSS,STORE_0460,,OIL_CHANGE,,1000,2,09:00,1400,,422,CROSS_TYPE_RESCHEDULE,,,,
+CAR-013,A reschedule is all-or-nothing when the target span is part-locked,RESCHEDULE_LOCKED,STORE_0785,,BRAKE_SERVICE,OIL_CHANGE@1300;OIL_CHANGE@1300;OIL_CHANGE@1300,1000,2,09:00,1200,,409,POOL_EXHAUSTED,,,,
+CAR-014,Booking exactly 1 hour before start (inclusive boundary),BOOK,STORE_0940,,OIL_CHANGE,,1000,0,09:00,,,201,,11:00,,,
+CAR-015,One minute inside the 1-hour cutoff,BOOK,STORE_0940,,OIL_CHANGE,,1000,0,09:01,,,422,CUTOFF_PASSED,,,,
+CAR-016,rxRef is an alien field on AUTO_CARE,BOOK,STORE_0785,,OIL_CHANGE,,1000,2,09:00,,rxRef,400,VALIDATION_ERROR,,,,
+CAR-017,Filtered availability lists only starts where the whole detail fits,LIST,STORE_0202,,FULL_DETAIL,,,2,09:00,,,200,,,10,08:00,17:00
+CAR-018,Unfiltered availability is a per-hour bay view with no fees,LIST,STORE_0202,,,,,2,09:00,,,200,,,12,08:00,19:00

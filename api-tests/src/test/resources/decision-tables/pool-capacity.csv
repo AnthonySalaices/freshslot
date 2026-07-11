@@ -1,0 +1,14 @@
+caseId,description,store,serviceType,serviceCode,setupStarts,attemptStart,cancelAttempt,expectedAttemptStatus,expectedAttemptError,capacityStart,expectedCapacity,expectedBooked,expectedRemaining,expectedLimitingFactor,expectedPoolHours
+POOL-001,Untouched RX window: remaining 2 = min(C 3 and P 2),STORE_0101,RX_DELIVERY,,,,,,,1400,2,0,2,NONE,
+POOL-002,Untouched ON_DEMAND window: remaining 4 = min(C 4 and P 6),STORE_0785,ON_DEMAND,,,,,,,1000,4,0,4,NONE,
+POOL-003,Untouched DRONE window: remaining 2 = min(C 2 and P 3),STORE_0202,DRONE_DELIVERY,,,,,,,1000,2,0,2,NONE,
+POOL-004,Untouched AUTO_CARE hour: remaining 3 (C = P),STORE_0940,AUTO_CARE,OIL_CHANGE,,,,,,1000,3,0,3,NONE,
+POOL-005,The third RX order in one hour exhausts the 2-pharmacist pool,STORE_0101,RX_DELIVERY,,1400;1400,1400,,409,POOL_EXHAUSTED,1400,,2,0,POOL,
+POOL-006,The fifth ON_DEMAND order is SLOT_FULL (booked = C 4 while U 4 < P 6),STORE_0785,ON_DEMAND,,1000;1000;1000;1000,1000,,409,SLOT_FULL,1000,,4,0,CAPACITY,
+POOL-007,Drone recharge turnaround exhausts the next hour (U(11) = 3 = P at 1 of 2 cap),STORE_0202,DRONE_DELIVERY,,1000;1000;1100,1100,,409,POOL_EXHAUSTED,1100,,1,0,POOL,
+POOL-008,Two 10:00 flights dent the 11:00 window to remaining 1 via recharge,STORE_0202,DRONE_DELIVERY,,1000;1000,,,,,1100,1,0,1,NONE,
+POOL-009,Courier return legs make U(12-14) = 6 = P at only 2 of 4 cap,STORE_0785,ON_DEMAND,,1000;1000;1000;1000;1200;1200,1200,,409,POOL_EXHAUSTED,1200,,2,0,POOL,
+POOL-010,An 18-20 courier return at 20:00 is clipped off-grid and commits nothing,STORE_0785,ON_DEMAND,,,1800,,201,,,,,,,COURIER:18=1;19=1;20=absent
+POOL-011,Cancelling an RX order releases the pool and the window exactly once,STORE_0101,RX_DELIVERY,,,1400,true,201,,1400,2,0,2,NONE,PHARMACIST:14=0
+POOL-012,AUTO_CARE space rejections are always POOL_EXHAUSTED (SLOT_FULL unreachable at C = P),STORE_0940,AUTO_CARE,OIL_CHANGE,1000;1000;1000,1000,,409,POOL_EXHAUSTED,1000,,3,0,POOL,
+POOL-013,Cancelling an ON_DEMAND order restores both window hours and the return hour,STORE_0785,ON_DEMAND,,,1000,true,201,,1000,4,0,4,NONE,COURIER:10=0;11=0;12=0
