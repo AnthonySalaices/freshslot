@@ -7,7 +7,10 @@ optionally — a legacy Cucumber suite, and you need a defensible answer to
 **Gather first:**
 
 1. The PRD/spec text for the feature areas in scope (paste the relevant
-   sections, not whole documents).
+   sections, not whole documents). If your PRDs embed test cases or acceptance
+   criteria, include them — they are requirement statements and belong in
+   step 1's extraction (and step 2 must check they are *asserted* somewhere,
+   not merely restated in a scenario name).
 2. If a legacy Gherkin suite exists:
    `python3 scripts/inventory_gherkin.py <features-dir> > gherkin-inventory.yaml`
    — paste that inventory. Do **not** paste `.feature` files; the inventory

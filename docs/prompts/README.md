@@ -11,6 +11,8 @@ artifacts this repo's tooling already understands.
 | [`01-prd-coverage-audit.md`](01-prd-coverage-audit.md) | You have PRDs/specs and (optionally) a legacy Cucumber suite, and need to know what to test | Requirement catalog → coverage matrix → gap list → **decision tables in this repo's CSV format** |
 | [`02-build-suite-from-reference.md`](02-build-suite-from-reference.md) | You're standing up an `api-tests/`-style gating suite against a real service | Module skeleton: pom, env yamls, base plumbing, executors, registry — mirroring this repo piece by piece |
 | [`03-registry-operations.md`](03-registry-operations.md) | The suite exists and you're operating it | The four recurring ops: sync check, PRD diff, coverage report, new-test intake — each with exact inputs and output format |
+| [`04-target-app-hooks.md`](04-target-app-hooks.md) | Before generating any tests — the service under test needs its affordances | The four hooks (health, `X-Test-Clock` incl. plain-Spring wiring, error envelope, data isolation) + the no-hook fallback |
+| [`05-cucumber-to-tables-worked-example.md`](05-cucumber-to-tables-worked-example.md) | Your assistant is porting Gherkin scenarios 1:1 instead of auditing them | One scenario walked end-to-end: inventory → verdicts → decision table → retirement rules |
 
 **Order.** Adopting from scratch: `01` (decide coverage) → `02` (build the
 suite around the tables) → `03` (recurring operations). If you already have a

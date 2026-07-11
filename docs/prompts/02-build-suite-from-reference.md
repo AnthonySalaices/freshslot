@@ -31,7 +31,16 @@ TARGET SERVICE FACTS:
 - environments: [NAME → BASE_URL pairs]; credentials arrive via the env vars
   [ENV_VAR_NAMES] (the yaml stores the names, never values)
 - contract jar: [GROUP:ARTIFACT:VERSION] (DTOs come from THIS artifact — do
-  not hand-write DTOs)
+  not hand-write DTOs). NO CONTRACT JAR? (common outside Boot shops) — use the
+  degraded mode this reference itself demonstrates: thin hand-written DTO
+  records in-tree (`@JsonIgnoreProperties(ignoreUnknown = true)`, see the
+  `dto/` package and its package-info for the documented blind spot), and
+  compensate by pinning MORE endpoints with raw JSON schemas
+  (`additionalProperties:false`), not just the 2–3 integration-critical ones.
+- auth: the reference's spec factory assumes one bearer token from an env var.
+  A different scheme (cookie session, API key, mTLS, signed requests) belongs
+  in the SAME single seam — the base request-spec factory — and the yaml still
+  stores env-var NAMES only, never values.
 - time-based rules and how tests control "now": [CLOCK_STRATEGY — e.g. a
   pre-prod X-Test-Clock header behind a profile, or relative-time computation]
 
@@ -65,7 +74,10 @@ BUILD, in this order, mirroring the reference piece for piece:
 7. jqwik invariants for: [INVARIANTS, e.g. "resource is never over-allocated",
    "failed mutation leaves prior state intact"] — tagged into the regression
    tier, bounded tries.
-8. Parity mode — a verifier firing one identical request at baseUrl and
+8. (Single deployment, no migration in flight? SKIP this step and omit
+   `parityBaseUrl` from every env yaml — parity registry entries then simply
+   read NOT-RUN. The pom's `drift-demo` exclusion is harmless to keep.)
+   Parity mode — a verifier firing one identical request at baseUrl and
    parityBaseUrl, deep-diffing JSON minus an ignore-list of generated fields
    [IGNORE_FIELDS, e.g. ids, timestamps]; tier "parity".
 9. test-registry.yaml at repo root — schema fields per entry: id, description,
@@ -76,6 +88,11 @@ BUILD, in this order, mirroring the reference piece for piece:
 10. CI workflow — build; start/await the target [OR deploy step]; smoke tier;
     full regression; parity; registry validation. Report-only steps (e.g. a
     coverage dashboard) run with if: always() and never gate.
+11. Coverage dashboard — copy `report-generator/` from the reference
+    UNMODIFIED: it consumes only Failsafe XML + your adapted
+    test-registry.yaml, and it never gates (exit code = generation success
+    only). Publish it from CI with `if: always()` — the report matters most
+    on red runs.
 
 RULES:
 - Black box only: base URL in, assertions on responses out. No app internals,

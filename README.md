@@ -9,6 +9,11 @@ API (delivery/pickup windows, capacity, cutoffs, customer tiers, holiday blackou
 rich enough to need real rule coverage, small enough to read in an afternoon. Swap in
 your own API and keep the machinery.
 
+**Adopting this against your own service** (including replacing a legacy
+Cucumber suite with an LLM assistant): start at
+[`docs/prompts/00-adoption-guide.md`](docs/prompts/00-adoption-guide.md) and
+pin a release tag, not `main`.
+
 ```
 ├── stub-server/   Deterministic implementation of the FreshSlot API (Javalin).
 │                  Exists so the suite runs green out of the box, and so parity

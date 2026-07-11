@@ -12,6 +12,8 @@
 #   decision_table the CSV that drives the test, or null for non-table tests
 #   tests          fully-qualified test methods (Class#method) implementing the entry
 #   tier           smoke | regression | parity | drift-demo
+#                  (drift-demo is reserved for the deliberate-failure demo —
+#                   never assign it to a real test)
 #   status         active | quarantined | deprecated
 #   last_verified  date this entry was last seen green (drift-demo: seen red by design)
 

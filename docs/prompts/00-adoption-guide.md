@@ -19,6 +19,14 @@ which are canonical there — see [README.md](README.md).
 - **[03-registry-operations.md](03-registry-operations.md)** — the four
   recurring operations against `test-registry.yaml` once the suite exists
   (sync check, PRD diff, coverage report, new-test intake).
+- **[04-target-app-hooks.md](04-target-app-hooks.md)** — what the service
+  under test must provide (health endpoint, the `X-Test-Clock` hook with
+  plain-Spring wiring, error envelope, data-isolation affordance). Wire these
+  BEFORE generating tests.
+- **[05-cucumber-to-tables-worked-example.md](05-cucumber-to-tables-worked-example.md)**
+  — one Gherkin scenario walked through inventory → audit → decision table →
+  retirement, including the retirement rules. The antidote to 1:1 scenario
+  porting.
 
 The prompt files in this folder are canonical. If any external copy of these
 prompts disagrees with this folder, this folder wins.
@@ -49,10 +57,24 @@ prompts disagrees with this folder, this folder wins.
    this repo's CI does on every push; nightly is the floor if your suite grows
    slow), `scripts/validate_registry.py` in the same stage. Keep the
    deliberately-failing parity drift demo (`drift-demo` tag) excluded from
-   green tiers, as this repo's pom does by default.
+   green tiers, as this repo's pom does by default. **Single deployment, no
+   migration?** Skip parity entirely (prompt 02 step 8 and `parityBaseUrl`);
+   the drift-demo machinery is likewise migration-only. Publish the coverage
+   dashboard from the same stage with `if: always()` (prompt 02 step 11).
 6. **Run prompt 03** to set up the recurring registry operations once the
    pattern is stable, and adopt its runbook cadence (sync check on PRs, PRD
    diff on requirement changes, coverage report per sprint).
+
+## Wrapper constraints (corporate assistants, paste-only workflows)
+
+The prompts assume nothing about tooling, but context windows are the binding
+constraint in a wrapper. Chunk every input: prompt 01 per feature area (it
+says so for quality reasons — token budgets make it mandatory), prompt 03's
+sync check per module and PRD diff per changed requirement, and paste the
+gherkin inventory rather than `.feature` files (that is what it is for — it is
+~10x smaller). If the assistant cannot read this repo directly, prompt 02's
+five-file fallback plus one pasted decision table is the minimum viable
+reference set.
 
 ## Operating principles (the ones that keep the gate trusted)
 

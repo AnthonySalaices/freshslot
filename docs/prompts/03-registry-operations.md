@@ -6,7 +6,8 @@ All registry output must be in this repo's registry format — the constrained
 YAML subset that `scripts/validate_registry.py` parses (wrapper `schema:` +
 `tests:` keys, one flat mapping per entry, fields `id, description, source,
 decision_table, tests, tier, status, last_verified`, single-line scalars,
-`tests` as the only nested list) — and must pass the validator unchanged.
+`tests` as the only nested list; open `test-registry.yaml` itself for the
+concrete shape) — and must pass the validator unchanged.
 
 Deterministic checks stay with the scripts (`validate_registry.py` gates,
 `report-generator/generate.py` reports). These prompts cover the judgment
@@ -33,7 +34,9 @@ an EXISTING entry whose description it genuinely evidences, or (b) a complete
 NEW entry — id following the existing scheme [ID_PREFIX]-[FEATURE]-[NNN],
 one-sentence description of the guarded behavior (not the test mechanics),
 source pointing into [RULES_DOC_PATH], decision_table path or null, tier one
-of smoke|regression|parity, status active, last_verified [TODAY].
+of smoke|regression|parity (`drift-demo` is reserved for a deliberately-failing
+tooling demo — never assign it to a real test), status active,
+last_verified [TODAY].
 For every dangling ref: say whether the test was renamed (propose the rename)
 or deleted (propose removing the ref, or deprecating the entry if it loses
 its last test — never silently delete an entry).
@@ -154,8 +157,12 @@ OUTPUT FORMAT — exactly three sections:
 YAML code block(s), registry's exact format: new entries and/or FQCN#method
 additions to existing entries. Tier by evidence: journey-critical fast checks
 = smoke (rare — justify), cross-deployment comparisons = parity, everything
-else = regression. status: active, last_verified [TODAY], source pointing
-into [RULES_DOC_PATH], decision_table set iff the test is a @CsvFileSource
+else = regression; never `drift-demo` (reserved for the deliberate-failure
+demo). status: active, last_verified [TODAY], source pointing
+into [RULES_DOC_PATH] (scattered PRDs instead of one rules doc? either point
+each entry at its PRD section, or — better — consolidate the prompt-01 audit
+output into a business-rules.md equivalent as a migration byproduct and point
+there), decision_table set iff the test is a @CsvFileSource
 executor.
 ## Decision-table deltas
 If the diff adds parameterized cases inline that belong in a table, emit the
