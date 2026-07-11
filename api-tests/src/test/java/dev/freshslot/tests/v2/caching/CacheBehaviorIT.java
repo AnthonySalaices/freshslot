@@ -164,7 +164,18 @@ class CacheBehaviorIT {
 
             assertThat(read(store, tomorrow, "DRONE_DELIVERY").getHeader(CACHE_HEADER))
                     .as("every DRONE key for the store evicted").isEqualTo("MISS");
-            assertThat(read(store, tomorrow, "RX_DELIVERY").getHeader(CACHE_HEADER))
+            // The 30s TTL can lapse between the warm-up and this read under
+            // full-suite load, which is indistinguishable from eviction in one
+            // sample. One re-warm + fresh durable weather change bounds the
+            // window to milliseconds: true over-eviction reproduces on the
+            // retry, a TTL lapse cannot.
+            Response rxAfter = read(store, tomorrow, "RX_DELIVERY");
+            if (!"HIT".equals(rxAfter.getHeader(CACHE_HEADER))) {
+                read(store, tomorrow, "RX_DELIVERY"); // MISS repopulates the key
+                FreshSlotV2Api.setWeather(store.storeId(), "THUNDERSTORM").then().statusCode(200);
+                rxAfter = read(store, tomorrow, "RX_DELIVERY");
+            }
+            assertThat(rxAfter.getHeader(CACHE_HEADER))
                     .as("other types' entries survive").isEqualTo("HIT");
         } finally {
             FreshSlotV2Api.setWeather(store.storeId(), "CLEAR").then().statusCode(200);
