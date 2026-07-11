@@ -85,9 +85,12 @@ jobs:
       - name: Registry validation
         run: python3 scripts/validate_registry.py
 
-      # Keeps the dashboard generator itself honest (parser/merge semantics).
-      - name: Report-generator unit tests
-        run: python3 -m unittest discover -s report-generator/tests
+      # Keeps the Python tooling honest: the dashboard generator's parser/merge
+      # semantics and the Gherkin inventory script.
+      - name: Script unit tests (report-generator + gherkin inventory)
+        run: |
+          python3 -m unittest discover -s report-generator/tests
+          python3 -m unittest discover -s scripts/tests
 
   # Publishes the dashboard to GitHub Pages on main only (optional — safe to
   # delete together with the "Upload Pages artifact" step; continue-on-error

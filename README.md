@@ -17,7 +17,7 @@ your own API and keep the machinery.
 ├── report-generator/           Coverage dashboard: Failsafe XML + registry → one HTML file.
 ├── docs/business-rules.md      The normative rule set the tables encode.
 ├── test-registry.yaml          Source of truth: every test, registered and described.
-├── scripts/validate_registry.py  CI gate: registry ⇆ codebase, both directions.
+├── scripts/                    Stdlib-only Python tooling (see "Repo scripts").
 └── .github/workflows/ci.yml    The whole gate, wired end to end.
 ```
 
@@ -218,6 +218,24 @@ inclusive; rule precedence is existence → blackout → horizon → cutoff → 
 blackout dates and the flash-slot capacity are fixed stub constants documented in
 `docs/business-rules.md`. Every decided behavior lives in that file — if your API
 differs, edit the tables, not the executors.
+
+## Repo scripts
+
+All Python 3.11+, standard library only — they run anywhere CI has a bare
+`python3`, and each has a stdlib `unittest` suite run by CI.
+
+- **`scripts/validate_registry.py`** — the registry gate: fails CI if any `*IT`
+  method is unregistered or any registry entry points at a nonexistent test.
+- **`report-generator/generate.py`** — the coverage dashboard (see above). Never
+  gates.
+- **`scripts/inventory_gherkin.py <dir> [--format yaml|csv] [--tag TAG]`** —
+  compacts a legacy Cucumber suite into a paste-able inventory for LLM-driven
+  coverage gap analysis. A real `.feature` corpus is too big and too noisy to
+  hand to an assistant raw; this walks it and emits one structured record per
+  scenario (name, file, feature, rule, tags, steps with Backgrounds folded in
+  and marked, docstrings/data tables summarized, Examples row counts for
+  outlines). Paste the output — not the feature files — into a coverage audit
+  against this repo's decision tables.
 
 ## CI
 
