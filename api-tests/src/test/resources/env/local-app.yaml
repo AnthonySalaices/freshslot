@@ -1,0 +1,18 @@
+# Environment: the real freshslot-service application (Spring Boot, port 8090),
+# replacing the stubs as the deployment under gate.
+# Start it first:  cd ../freshslot-service && mvn spring-boot:run -Dspring-boot.run.profiles=test-clock
+# (the test-clock profile enables the X-Test-Clock header the decision tables pin "now" with;
+#  production deployments run without it)
+baseUrl: http://localhost:8090
+
+# Parity mode needs two deployments; pointing both URLs at the same app keeps a
+# plain `mvn verify` green. For a real migration check, point this at a second
+# instance (e.g. the next release candidate on another port).
+parityBaseUrl: http://localhost:8090
+
+timeouts:
+  connectMillis: 5000
+  readMillis: 10000
+
+credentials:
+  apiTokenEnvVar: FRESHSLOT_API_TOKEN
