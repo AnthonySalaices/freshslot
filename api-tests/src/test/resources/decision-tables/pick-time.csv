@@ -1,0 +1,16 @@
+caseId,description,operation,store,serviceType,dateSpec,clockDaysBefore,clockLocalTime,startHHmm,itemCount,expectedStatus,expectedErrorCode,expectedItemCount,expectedCutoffLocal
+PKT-001,A bare booking at 19:30 still sells - absent itemCount defaults to 1 and is echoed,BOOK,STORE_0785,ON_DEMAND,,0,19:30,1800,,201,,1,
+PKT-002,itemCount 30 fits inside the dispatch buffer - the 18-20 deadline stays 19:30,BOOK,STORE_0101,ON_DEMAND,,0,19:30,1800,30,201,,30,
+PKT-003,itemCount 31 at 19:30 is one item past the floor,BOOK,STORE_0940,ON_DEMAND,,0,19:30,1800,31,422,CUTOFF_PASSED,,
+PKT-004,itemCount 31 books at 19:29 - the first shifted minute,BOOK,STORE_0460,ON_DEMAND,,0,19:29,1800,31,201,,31,
+PKT-005,45 items book at exactly 19:15 (end minus 45 inclusive),BOOK,STORE_0785,ON_DEMAND,,0,19:15,1800,45,201,,45,
+PKT-006,At 19:16 the 45-item basket has missed its personal deadline,BOOK,STORE_0101,ON_DEMAND,,0,19:16,1800,45,422,CUTOFF_PASSED,,
+PKT-007,The largest basket that fits (90) books until exactly 18:30 (end minus 90 = start plus 30),BOOK,STORE_0940,ON_DEMAND,,0,18:30,1800,90,201,,90,
+PKT-008,91 items never fit a 2-hour window - rejected even at dawn,BOOK,STORE_0785,ON_DEMAND,,0,06:00,1800,91,422,ORDER_TOO_LARGE,,
+PKT-009,A too-large basket past its computed deadline is late first (cutoff stage precedes the envelope stage),BOOK,STORE_0460,ON_DEMAND,,0,19:45,1800,91,422,CUTOFF_PASSED,,
+PKT-010,itemCount 0 is malformed,BOOK,STORE_0785,ON_DEMAND,,0,06:00,1800,0,400,VALIDATION_ERROR,,
+PKT-011,A negative itemCount is malformed,BOOK,STORE_0101,ON_DEMAND,,0,06:00,1800,-3,400,VALIDATION_ERROR,,
+PKT-012,itemCount is an alien field on DELIVERY,BOOK,STORE_0785,DELIVERY,,2,09:00,1400,5,400,VALIDATION_ERROR,,
+PKT-013,itemCount is an alien field on RX_DELIVERY,BOOK,STORE_0850,RX_DELIVERY,,2,09:00,1400,5,400,VALIDATION_ERROR,,
+PKT-014,Sunday hours move the arithmetic with them - 45 items book the last 16-18 window at 17:15,BOOK,STORE_0785,ON_DEMAND,SUNDAY,0,17:15,1600,45,201,,45,
+PKT-015,A 90-item basket in the window leaves the listing basket-agnostic - cutoffAt stays 19:30 at 18:45,LIST,STORE_0940,ON_DEMAND,,0,18:45,1800,90,200,,,19:30

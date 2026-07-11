@@ -348,3 +348,25 @@ tests:
     tier: extended
     status: active
     last_verified: 2026-07-11
+
+  - id: FS2-PICKTIME-001
+    description: Pick-time personal dispatch deadline end minus max(30, itemCount) inclusive, default-1 and floor-30 reduction to end minus 30, the 90-item ceiling with ORDER_TOO_LARGE and cutoff-first precedence, itemCount validation and alien-field hygiene, echo on views, basket-agnostic listings
+    source: ../freshslot-service/docs/prd/17-order-pick-time.md#4-acceptance-criteria
+    decision_table: api-tests/src/test/resources/decision-tables/pick-time.csv
+    tests:
+      - dev.freshslot.tests.v2.picktime.PickTimeIT#pickTime
+    tier: extended
+    status: active
+    last_verified: 2026-07-11
+
+  - id: FS2-PICKTIME-002
+    description: itemCount frozen at hold create and outliving the personal deadline through confirm, the stored basket re-validated on reschedule targets with the original preserved on failure, and the non-integer itemCount shapes rejected as malformed
+    source: ../freshslot-service/docs/prd/17-order-pick-time.md#4-acceptance-criteria
+    decision_table: null
+    tests:
+      - dev.freshslot.tests.v2.picktime.PickTimeIT#holdOutlivesThePersonalDeadline
+      - dev.freshslot.tests.v2.picktime.PickTimeIT#rescheduleCarriesTheBasket
+      - dev.freshslot.tests.v2.picktime.PickTimeIT#fractionalAndStringItemCountsAreRejected
+    tier: extended
+    status: active
+    last_verified: 2026-07-11
