@@ -1,0 +1,15 @@
+caseId,description,operation,store,serviceType,serviceCode,startHHmm,clockDaysBefore,clockLocalTime,readOffsetSeconds,expectedStatus,expectedErrorCode
+WLT-001,Joining a window with remaining above zero is rejected,JOIN_OPEN,STORE_0850,RX_DELIVERY,,1400,2,09:00,,409,WINDOW_NOT_FULL
+WLT-002,Once the window fills the join succeeds at position 1,JOIN,STORE_0850,RX_DELIVERY,,1400,2,09:00,,201,
+WLT-003,A second ACTIVE entry for the same customer and window is rejected,JOIN_DUP,STORE_0101,RX_DELIVERY,,1400,2,09:00,,409,ALREADY_WAITLISTED
+WLT-004,Three joiners are strict FIFO and a cancellation promotes exactly the head,PROMOTE_HEAD,STORE_0850,RX_DELIVERY,,1400,2,09:00,,201,
+WLT-005,The eleventh distinct customer finds the queue full,DEPTH,STORE_0940,RX_DELIVERY,,1400,2,09:00,,409,WAITLIST_FULL
+WLT-006,A v1 type never gets a waitlist,V1_JOIN,STORE_0460,DELIVERY,,1400,2,09:00,,400,VALIDATION_ERROR
+WLT-007,A promotion hold confirms at exactly its 900s boundary into a real reservation,PROMOTE_CONFIRM_AT,STORE_0850,RX_DELIVERY,,1400,2,09:00,900,201,
+WLT-008,An expired promotion hold cascades a fresh 900s hold to the next entry,CASCADE,STORE_0101,RX_DELIVERY,,1400,2,09:00,901,200,
+WLT-009,When the last entry expires unclaimed the window returns to open sale,UNCLAIMED,STORE_0940,RX_DELIVERY,,1400,2,09:00,901,200,
+WLT-010,Joining at the cutoff instant is too late,CUTOFF_JOIN,STORE_0850,RX_DELIVERY,,1400,0,10:00,,422,CUTOFF_PASSED
+WLT-011,At cutoff ACTIVE entries expire and a later cancellation promotes no one,CUTOFF_EXPIRES,STORE_0101,RX_DELIVERY,,1400,2,09:00,,200,
+WLT-012,Leaving is idempotent and a departed head never receives a promotion,LEAVE,STORE_0940,RX_DELIVERY,,1400,2,09:00,,204,
+WLT-013,Reading a never-created entry,GET_UNKNOWN,STORE_0850,RX_DELIVERY,,1400,2,09:00,,404,WAITLIST_NOT_FOUND
+WLT-014,An AUTO_CARE entry promotes only when every covered hour fits - freed hours stay open per hour,MULTI_HOUR,STORE_0202,AUTO_CARE,BRAKE_SERVICE,1000,2,09:00,,200,

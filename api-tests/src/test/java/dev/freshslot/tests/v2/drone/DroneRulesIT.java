@@ -6,6 +6,7 @@ import dev.freshslot.tests.dto.v2.V2ReservationDto;
 import dev.freshslot.tests.support.FreshSlotV2Api;
 import dev.freshslot.tests.support.Ids;
 import dev.freshslot.tests.support.SeedStores;
+import dev.freshslot.tests.support.V2Isolation;
 import dev.freshslot.tests.support.V2TestData;
 import dev.freshslot.tests.support.WindowIds;
 import io.restassured.response.Response;
@@ -59,7 +60,8 @@ class DroneRulesIT {
             Boolean expectedGrounded,
             String expectedWeather) {
 
-        LocalDate date = V2TestData.dateFor(dateSpec);
+        // Cross-run guard: draw a day this long-lived app has never dented here.
+        LocalDate date = V2Isolation.virginDayDate(store, "DRONE_DELIVERY", dateSpec, V2Isolation.grid(8, 18));
         Instant clock = V2TestData.clockDaysBefore(date, clockDaysBefore, clockLocalTime, store.zone());
 
         Response response;

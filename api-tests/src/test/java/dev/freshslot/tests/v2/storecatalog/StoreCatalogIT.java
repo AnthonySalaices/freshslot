@@ -7,6 +7,7 @@ import dev.freshslot.tests.support.FreshSlotApi;
 import dev.freshslot.tests.support.FreshSlotV2Api;
 import dev.freshslot.tests.support.SeedStores;
 import dev.freshslot.tests.support.V2Bookings;
+import dev.freshslot.tests.support.V2Isolation;
 import dev.freshslot.tests.support.V2TestData;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.Tag;
@@ -56,7 +57,10 @@ class StoreCatalogIT {
             Boolean expectedBlackout,
             Boolean expectedStoreClosed) {
 
-        LocalDate date = store == null ? null : V2TestData.dateFor(dateSpec);
+        // Cross-run guard: draw a day this long-lived app has never dented here.
+        LocalDate date = store == null
+                ? null
+                : V2Isolation.virginDayDate(store, serviceType, dateSpec, V2Isolation.grid(8, 20));
         Instant clock = clockDaysBefore == null ? null
                 : V2TestData.clockDaysBefore(date, clockDaysBefore, clockLocalTime, store.zone());
 

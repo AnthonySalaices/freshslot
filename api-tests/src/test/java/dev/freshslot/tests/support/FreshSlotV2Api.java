@@ -23,6 +23,9 @@ public final class FreshSlotV2Api {
     /** Header the test-clock profile honors to pin the weather source per request. */
     public static final String TEST_WEATHER_HEADER = "X-Test-Weather";
 
+    /** Replay-protection header for the four POSTs of PRD 12 R-12e. */
+    public static final String IDEMPOTENCY_KEY_HEADER = "Idempotency-Key";
+
     private FreshSlotV2Api() {
     }
 
@@ -60,6 +63,25 @@ public final class FreshSlotV2Api {
         return request.get("/v2/stores/{id}/availability", storeId);
     }
 
+    /**
+     * Availability with an explicit {@code tier} query parameter (fee quotes are
+     * per-tier, PRD 14 R-14c). A null clock sends NO test header — the request
+     * uses the app's real clock and is cache-eligible (PRD 16 R-16f).
+     */
+    public static Response storeAvailabilityTiered(
+            Instant clock, String storeId, LocalDate date, String serviceType, String tier, String serviceCode) {
+        RequestSpecification request = specAt(clock, null)
+                .queryParam("date", date.toString())
+                .queryParam("serviceType", serviceType);
+        if (tier != null) {
+            request.queryParam("tier", tier);
+        }
+        if (serviceCode != null) {
+            request.queryParam("serviceCode", serviceCode);
+        }
+        return request.get("/v2/stores/{id}/availability", storeId);
+    }
+
     public static Response zipAvailability(Instant clock, String zip, LocalDate date, String serviceType) {
         return specAt(clock, null)
                 .queryParam("zip", zip)
@@ -87,6 +109,14 @@ public final class FreshSlotV2Api {
         return specAt(clock, weather).body(body).post("/v2/reservations");
     }
 
+    /** Booking POST carrying an Idempotency-Key (PRD 12 R-12e). */
+    public static Response reserveKeyed(Instant clock, String idempotencyKey, Map<String, Object> body) {
+        return specAt(clock, null)
+                .header(IDEMPOTENCY_KEY_HEADER, idempotencyKey)
+                .body(body)
+                .post("/v2/reservations");
+    }
+
     /** Books a window and returns the reservation id, failing the test on any non-201. */
     public static String mustReserve(Instant clock, Map<String, Object> body) {
         Response response = reserve(clock, body);
@@ -111,6 +141,16 @@ public final class FreshSlotV2Api {
         return Api.spec().delete("/v2/reservations/{id}", reservationId);
     }
 
+    /**
+     * Cancel with a pinned clock. Cancellation is time-sensitive whenever a
+     * waitlist is watching: the promotion hold's 900 s TTL and the
+     * cutoff-still-ahead scan both run on the REQUEST clock (R-13c/R-13d), so
+     * rows that walk promotions must cancel on their own pinned timeline.
+     */
+    public static Response cancelAt(Instant clock, String reservationId) {
+        return specAt(clock, null).delete("/v2/reservations/{id}", reservationId);
+    }
+
     // ---- capacity and pools (PRD 7) ----
 
     public static Response capacity(Instant clock, String windowId) {
@@ -121,6 +161,89 @@ public final class FreshSlotV2Api {
         return specAt(clock, null)
                 .queryParam("date", date.toString())
                 .get("/v2/stores/{id}/pools", storeId);
+    }
+
+    // ---- cart holds (PRD 12) ----
+
+    public static Response createHold(Instant clock, Map<String, Object> body) {
+        return specAt(clock, null).body(body).post("/v2/holds");
+    }
+
+    public static Response createHoldKeyed(Instant clock, String idempotencyKey, Map<String, Object> body) {
+        return specAt(clock, null)
+                .header(IDEMPOTENCY_KEY_HEADER, idempotencyKey)
+                .body(body)
+                .post("/v2/holds");
+    }
+
+    /** Creates a hold and returns its id, failing the test on any non-201. */
+    public static String mustCreateHold(Instant clock, Map<String, Object> body) {
+        Response response = createHold(clock, body);
+        if (response.statusCode() != 201) {
+            throw new AssertionError("Setup hold failed for " + body.get("windowId") + ": HTTP "
+                    + response.statusCode() + " " + response.asString());
+        }
+        return response.jsonPath().getString("holdId");
+    }
+
+    public static Response getHold(Instant clock, String holdId) {
+        return specAt(clock, null).get("/v2/holds/{id}", holdId);
+    }
+
+    public static Response confirmHold(Instant clock, String holdId) {
+        return specAt(clock, null).post("/v2/holds/{id}/confirm", holdId);
+    }
+
+    public static Response confirmHoldKeyed(Instant clock, String idempotencyKey, String holdId) {
+        return specAt(clock, null)
+                .header(IDEMPOTENCY_KEY_HEADER, idempotencyKey)
+                .post("/v2/holds/{id}/confirm", holdId);
+    }
+
+    public static Response deleteHold(Instant clock, String holdId) {
+        return specAt(clock, null).delete("/v2/holds/{id}", holdId);
+    }
+
+    // ---- waitlists (PRD 13) ----
+
+    public static Response joinWaitlist(Instant clock, Map<String, Object> body) {
+        return specAt(clock, null).body(body).post("/v2/waitlist");
+    }
+
+    /** Joins a waitlist and returns the entry id, failing the test on any non-201. */
+    public static String mustJoinWaitlist(Instant clock, Map<String, Object> body) {
+        Response response = joinWaitlist(clock, body);
+        if (response.statusCode() != 201) {
+            throw new AssertionError("Setup waitlist join failed for " + body.get("windowId") + ": HTTP "
+                    + response.statusCode() + " " + response.asString());
+        }
+        return response.jsonPath().getString("waitlistId");
+    }
+
+    public static Response getWaitlistEntry(Instant clock, String waitlistId) {
+        return specAt(clock, null).get("/v2/waitlist/{id}", waitlistId);
+    }
+
+    public static Response leaveWaitlist(Instant clock, String waitlistId) {
+        return specAt(clock, null).delete("/v2/waitlist/{id}", waitlistId);
+    }
+
+    // ---- capacity snapshots (PRD 15) ----
+
+    public static Response createSnapshot(Instant clock, String storeId, String date) {
+        return specAt(clock, null)
+                .queryParam("date", date)
+                .post("/v2/stores/{id}/snapshots", storeId);
+    }
+
+    public static Response listSnapshots(Instant clock, String storeId, LocalDate date) {
+        return specAt(clock, null)
+                .queryParam("date", date.toString())
+                .get("/v2/stores/{id}/snapshots", storeId);
+    }
+
+    public static Response getSnapshot(Instant clock, String storeId, String snapshotId) {
+        return specAt(clock, null).get("/v2/stores/{id}/snapshots/{snapshotId}", storeId, snapshotId);
     }
 
     // ---- weather admin (PRD 8) ----

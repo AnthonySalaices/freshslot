@@ -6,6 +6,7 @@ import dev.freshslot.tests.dto.v2.V2ReservationDto;
 import dev.freshslot.tests.support.FreshSlotV2Api;
 import dev.freshslot.tests.support.SeedStores;
 import dev.freshslot.tests.support.V2Bookings;
+import dev.freshslot.tests.support.V2Isolation;
 import dev.freshslot.tests.support.V2TestData;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.Tag;
@@ -58,7 +59,9 @@ class OnDemandIT {
             String expectedSurge,
             String expectedTotal) {
 
-        LocalDate date = V2TestData.dateFor(dateSpec);
+        // Cross-run guard: draw a day this long-lived app has never dented here.
+        LocalDate date = V2Isolation.virginDayDate(
+                store, TYPE, dateSpec, "0800", "1000", "1200", "1400", "1600", "1800");
         Instant clock = V2TestData.clockDaysBefore(date, clockDaysBefore, clockLocalTime, store.zone());
 
         if (setupStarts != null && !"FROZEN".equals(operation)) {

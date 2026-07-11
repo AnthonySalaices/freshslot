@@ -1,0 +1,19 @@
+caseId,description,operation,store,serviceType,dateSpec,startHHmm,setupStarts,createDaysBefore,createLocalTime,readOffsetSeconds,expectedStatus,expectedErrorCode
+HLD-001,Creating a hold answers ACTIVE with expiresAt exactly 600s out and dents capacity,CREATE,STORE_0101,RX_DELIVERY,,1400,,2,09:00,,201,
+HLD-002,Confirm at exactly expiresAt succeeds (inclusive boundary),CONFIRM_AT,STORE_0850,RX_DELIVERY,,1400,,2,09:00,600,201,
+HLD-003,Confirm one second past expiresAt is gone and capacity is released exactly once,CONFIRM_AT,STORE_0101,RX_DELIVERY,,1400,,2,09:00,601,410,HOLD_EXPIRED
+HLD-004,A hold read past expiresAt reads EXPIRED with everything released,GET_AT,STORE_0850,RX_DELIVERY,,1400,,2,09:00,601,200,
+HLD-005,A hold plus a booking fill the drone window - a competitor gets the normal 409,FULL_RACE,STORE_0202,DRONE_DELIVERY,,1000,,2,09:00,,409,SLOT_FULL
+HLD-006,Deleting a hold releases once and the repeat delete frees nothing further,DOUBLE_DELETE,STORE_0101,RX_DELIVERY,,1400,,2,09:00,,204,
+HLD-007,Deleting an already-expired hold answers 204 and frees nothing further,DELETE_AT,STORE_0850,RX_DELIVERY,,1400,,2,09:00,601,204,
+HLD-008,Confirming a deleted hold answers the 410 gone family,CONFIRM_DELETED,STORE_0101,RX_DELIVERY,,1400,,2,09:00,,410,HOLD_EXPIRED
+HLD-009,A second confirm without an Idempotency-Key is rejected,CONFIRM_TWICE,STORE_0940,RX_DELIVERY,,1400,,2,09:00,,409,HOLD_ALREADY_CONFIRMED
+HLD-010,Confirm of a never-created hold,CONFIRM_UNKNOWN,STORE_0101,RX_DELIVERY,,1400,,2,09:00,,404,HOLD_NOT_FOUND
+HLD-011,Delete of a never-created hold,DELETE_UNKNOWN,STORE_0101,RX_DELIVERY,,1400,,2,09:00,,404,HOLD_NOT_FOUND
+HLD-012,Read of a never-created hold,GET_UNKNOWN,STORE_0101,RX_DELIVERY,,1400,,2,09:00,,404,HOLD_NOT_FOUND
+HLD-013,Hold creation runs the full chain: blackout date,CREATE,STORE_0101,RX_DELIVERY,2026-11-26,1400,,2,09:00,,422,BLACKOUT_DATE
+HLD-014,Hold creation runs the full chain: one minute inside the RX cutoff,CREATE,STORE_0850,RX_DELIVERY,,1400,,0,10:01,,422,CUTOFF_PASSED
+HLD-015,Hold creation runs the full chain: exhausted pharmacist pool,CREATE,STORE_0101,RX_DELIVERY,,1400,1400;1400,2,09:00,,409,POOL_EXHAUSTED
+HLD-016,A hold created before the drone cutoff confirms after it while a fresh booking is blocked,OUTLIVES_CUTOFF,STORE_0202,DRONE_DELIVERY,,1000,,0,09:27,480,201,
+HLD-017,A DELIVERY hold consumes the v1 slot ledger and confirm transfers without double-count,V1_PAIR,STORE_0460,DELIVERY,,1400,,2,09:00,,201,
+HLD-018,An expired ON_DEMAND hold restores its courier pool hours exactly once,POOL_RELEASE,STORE_0785,ON_DEMAND,,1000,,0,06:00,601,200,

@@ -6,6 +6,7 @@ import dev.freshslot.tests.dto.v2.V2PoolsDto;
 import dev.freshslot.tests.support.FreshSlotV2Api;
 import dev.freshslot.tests.support.SeedStores;
 import dev.freshslot.tests.support.V2Bookings;
+import dev.freshslot.tests.support.V2Isolation;
 import dev.freshslot.tests.support.V2TestData;
 import dev.freshslot.tests.support.WindowIds;
 import io.restassured.response.Response;
@@ -53,7 +54,8 @@ class PoolCapacityIT {
             String expectedLimitingFactor,
             String expectedPoolHours) {
 
-        LocalDate date = V2TestData.uniqueDate();
+        // Cross-run guard: draw a day this long-lived app has never dented here.
+        LocalDate date = V2Isolation.virginDayDate(store, serviceType, "", V2Isolation.grid(8, 19));
         Instant clock = V2Bookings.defaultClock(store, date, serviceType);
 
         if (setupStarts != null) {

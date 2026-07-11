@@ -11,7 +11,7 @@
 #   source         the business rule being verified (docs/business-rules.md anchor)
 #   decision_table the CSV that drives the test, or null for non-table tests
 #   tests          fully-qualified test methods (Class#method) implementing the entry
-#   tier           smoke | regression | parity | drift-demo
+#   tier           smoke | regression | extended | parity | drift-demo
 #                  (drift-demo is reserved for the deliberate-failure demo —
 #                   never assign it to a real test)
 #   status         active | quarantined | deprecated
@@ -179,3 +179,172 @@ tests:
     tier: drift-demo
     status: active
     last_verified: 2026-07-10
+
+  - id: FS2-STORE-001
+    description: v2 store catalog reads, zip+capability resolution, effective hours and holiday overrides shaping every window grid, and the v1 name firewall
+    source: ../freshslot-service/docs/prd/06-store-catalog.md#4-acceptance-criteria
+    decision_table: api-tests/src/test/resources/decision-tables/store-catalog.csv
+    tests:
+      - dev.freshslot.tests.v2.storecatalog.StoreCatalogIT#storeCatalog
+    tier: extended
+    status: active
+    last_verified: 2026-07-11
+
+  - id: FS2-POOL-001
+    description: Two-truths capacity (min of window cap and pool headroom) with turnaround commitments, POOL_EXHAUSTED vs SLOT_FULL, limitingFactor, and exactly-once release
+    source: ../freshslot-service/docs/prd/07-resource-pools.md#4-acceptance-criteria
+    decision_table: api-tests/src/test/resources/decision-tables/pool-capacity.csv
+    tests:
+      - dev.freshslot.tests.v2.pools.PoolCapacityIT#poolCapacity
+    tier: extended
+    status: active
+    last_verified: 2026-07-11
+
+  - id: FS2-POOL-002
+    description: Property invariant that no hour's pool commitment ever exceeds the pool size and cancelling restores every unit-hour exactly once
+    source: ../freshslot-service/docs/prd/07-resource-pools.md#4-acceptance-criteria
+    decision_table: null
+    tests:
+      - dev.freshslot.tests.v2.pools.PoolInvariantIT#poolCommitmentNeverExceedsSizeAndReleasesRestoreExactly
+    tier: extended
+    status: active
+    last_verified: 2026-07-11
+
+  - id: FS2-DRONE-001
+    description: Drone payload and haversine-range boundaries, monthly daylight envelope vs FAA curfew, injectable weather grounding, 30-minute cutoff, and chain precedence
+    source: ../freshslot-service/docs/prd/08-drone-delivery.md#4-acceptance-criteria
+    decision_table: api-tests/src/test/resources/decision-tables/drone-rules.csv
+    tests:
+      - dev.freshslot.tests.v2.drone.DroneRulesIT#droneRules
+    tier: extended
+    status: active
+    last_verified: 2026-07-11
+
+  - id: FS2-RX-001
+    description: RX compliance flags, controlled two-day horizon and one-active limit, no-reschedule rule, pharmacist pool gate, 4-hour cutoff, and privacy validation
+    source: ../freshslot-service/docs/prd/09-prescription-delivery.md#4-acceptance-criteria
+    decision_table: api-tests/src/test/resources/decision-tables/rx-rules.csv
+    tests:
+      - dev.freshslot.tests.v2.rx.RxRulesIT#rxRules
+    tier: extended
+    status: active
+    last_verified: 2026-07-11
+
+  - id: FS2-ONDEMAND-001
+    description: On-demand even-hour grid, today-only horizon, order-until-end-minus-30 cutoff, exact integer surge thresholds, fee freezing, and alien-field hygiene
+    source: ../freshslot-service/docs/prd/10-on-demand-delivery.md#4-acceptance-criteria
+    decision_table: api-tests/src/test/resources/decision-tables/on-demand.csv
+    tests:
+      - dev.freshslot.tests.v2.ondemand.OnDemandIT#onDemand
+    tier: extended
+    status: active
+    last_verified: 2026-07-11
+
+  - id: FS2-AUTOCARE-001
+    description: Auto-care menu validation, multi-hour bay occupancy with all-or-nothing spans, grid vs store-hours split, cutoff, releases, and both availability shapes
+    source: ../freshslot-service/docs/prd/11-auto-care.md#4-acceptance-criteria
+    decision_table: api-tests/src/test/resources/decision-tables/auto-care.csv
+    tests:
+      - dev.freshslot.tests.v2.autocare.AutoCareIT#autoCare
+    tier: extended
+    status: active
+    last_verified: 2026-07-11
+
+  - id: FS2-HOLD-001
+    description: Cart holds, 600s TTL with inclusive confirm boundary, expiry releasing capacity and pool hours exactly once, confirm-outlives-cutoff, chain-gated creation, v1-pair ledger sharing
+    source: ../freshslot-service/docs/prd/12-cart-holds-idempotency.md#4-acceptance-criteria
+    decision_table: api-tests/src/test/resources/decision-tables/holds.csv
+    tests:
+      - dev.freshslot.tests.v2.holds.HoldsIT#holds
+    tier: extended
+    status: active
+    last_verified: 2026-07-11
+
+  - id: FS2-HOLD-002
+    description: Property invariant that reservations plus unexpired holds never exceed effective capacity and TTL expiry releases the unconfirmed remainder exactly once
+    source: ../freshslot-service/docs/prd/12-cart-holds-idempotency.md#4-acceptance-criteria
+    decision_table: null
+    tests:
+      - dev.freshslot.tests.v2.holds.HoldInvariantIT#bookedPlusActiveHoldsNeverExceedCapacityAndExpiryReleasesExactlyOnce
+    tier: extended
+    status: active
+    last_verified: 2026-07-11
+
+  - id: FS2-IDEM-001
+    description: Idempotency-Key format and per-route scope, first-outcome verbatim replay with capacity consumed once, conflict on different bodies, stored-4xx-wins, 86400s retention boundary
+    source: ../freshslot-service/docs/prd/12-cart-holds-idempotency.md#4-acceptance-criteria
+    decision_table: api-tests/src/test/resources/decision-tables/idempotency.csv
+    tests:
+      - dev.freshslot.tests.v2.idempotency.IdempotencyIT#idempotency
+    tier: extended
+    status: active
+    last_verified: 2026-07-11
+
+  - id: FS2-WAITLIST-001
+    description: Waitlist joins only on full pre-cutoff windows, strict FIFO with renumbering, depth and duplicate limits, 900s promotion holds with cascade, cutoff expiry, v1 exclusion
+    source: ../freshslot-service/docs/prd/13-waitlists.md#4-acceptance-criteria
+    decision_table: api-tests/src/test/resources/decision-tables/waitlist.csv
+    tests:
+      - dev.freshslot.tests.v2.waitlist.WaitlistIT#waitlist
+    tier: extended
+    status: active
+    last_verified: 2026-07-11
+
+  - id: FS2-WAITLIST-002
+    description: Property invariant that freed capacity never reaches open sale while the queue is non-empty and FIFO positions never reorder
+    source: ../freshslot-service/docs/prd/13-waitlists.md#4-acceptance-criteria
+    decision_table: null
+    tests:
+      - dev.freshslot.tests.v2.waitlist.WaitlistInvariantIT#freedCapacityNeverReachesOpenSaleWhileTheQueueIsNonEmpty
+    tier: extended
+    status: active
+    last_verified: 2026-07-11
+
+  - id: FS2-FEE-001
+    description: The exact per-type per-tier fee schedule as strings, surge composition never waived, menu-priced auto-care, freeze at booking or hold creation, re-quote on successful reschedule only, fee-free v1
+    source: ../freshslot-service/docs/prd/14-slot-fees-tier-benefits.md#4-acceptance-criteria
+    decision_table: api-tests/src/test/resources/decision-tables/fees.csv
+    tests:
+      - dev.freshslot.tests.v2.fees.FeesIT#fees
+    tier: extended
+    status: active
+    last_verified: 2026-07-11
+
+  - id: FS2-SNAPSHOT-001
+    description: Snapshot document shape and id pattern, live-read accuracy, holds and queue depth visibility, RX privacy by schema, immutability, no cutoff filtering, validation envelope
+    source: ../freshslot-service/docs/prd/15-capacity-snapshots.md#4-acceptance-criteria
+    decision_table: api-tests/src/test/resources/decision-tables/snapshots.csv
+    tests:
+      - dev.freshslot.tests.v2.snapshots.SnapshotsIT#snapshots
+    tier: extended
+    status: active
+    last_verified: 2026-07-11
+
+  - id: FS2-SNAPSHOT-002
+    description: The mutation-counter machinery, threshold fires at exactly 25, manual snapshots reset the counter, reschedules count once per affected date, retention 20 never renumbers
+    source: ../freshslot-service/docs/prd/15-capacity-snapshots.md#4-acceptance-criteria
+    decision_table: null
+    tests:
+      - dev.freshslot.tests.v2.snapshots.SnapshotsIT#thresholdFiresAtExactlyTwentyFiveMutations
+      - dev.freshslot.tests.v2.snapshots.SnapshotsIT#manualSnapshotResetsTheMutationCounter
+      - dev.freshslot.tests.v2.snapshots.SnapshotsIT#rescheduleCountsOnceOnEachAffectedDate
+      - dev.freshslot.tests.v2.snapshots.SnapshotsIT#retentionKeepsNewestTwentyAndNeverRenumbers
+    tier: extended
+    status: active
+    last_verified: 2026-07-11
+
+  - id: FS2-CACHE-001
+    description: L2 cache MISS/HIT/BYPASS observability, 30s TTL, synchronous eviction incl the v1 bridge and weather-scoped DRONE keys, tier keying, 0s read-your-writes, time rules never cached
+    source: ../freshslot-service/docs/prd/16-read-side-caching.md#4-acceptance-criteria
+    decision_table: null
+    tests:
+      - dev.freshslot.tests.v2.caching.CacheBehaviorIT#missThenHitThenTtlExpiry
+      - dev.freshslot.tests.v2.caching.CacheBehaviorIT#bypassNeitherReadsNorWritesTheCache
+      - dev.freshslot.tests.v2.caching.CacheBehaviorIT#readYourWritesShowsTheDentImmediately
+      - dev.freshslot.tests.v2.caching.CacheBehaviorIT#v1BookingCrossEvictsTheV2PairListing
+      - dev.freshslot.tests.v2.caching.CacheBehaviorIT#weatherChangeEvictsDroneKeysOnly
+      - dev.freshslot.tests.v2.caching.CacheBehaviorIT#tierKeyingNeverLeaksAcrossTiers
+      - dev.freshslot.tests.v2.caching.CacheBehaviorIT#warmReadsNeverOfferAPastCutoffWindow
+    tier: extended
+    status: active
+    last_verified: 2026-07-11

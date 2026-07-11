@@ -1,0 +1,11 @@
+caseId,description,operation,store,expectedStatus,expectedErrorCode
+SNP-001,A manual snapshot carries the id pattern trigger clock instant all six types and every pool,SHAPE,STORE_0460,201,
+SNP-002,Snapshot numbers equal the live capacity read at the same pinned clock,ACCURACY,STORE_0850,201,
+SNP-003,Holds and queues are visible: activeHolds broken out within booked plus waitlist depth,HOLDS_QUEUES,STORE_0101,201,
+SNP-004,RX privacy by schema: no customerId rxRef or reservation id anywhere in the document,RX_PRIVACY,STORE_0940,201,
+SNP-005,A never-created snapshot id,UNKNOWN_SNAPSHOT,STORE_0460,404,SNAPSHOT_NOT_FOUND
+SNP-006,A malformed date is rejected,BAD_DATE,STORE_0460,400,VALIDATION_ERROR
+SNP-007,An unknown store cannot snapshot,UNKNOWN_STORE,STORE_0460,404,STORE_NOT_FOUND
+SNP-008,A snapshot is immutable: later bookings never leak into a stored document,IMMUTABLE,STORE_0850,201,
+SNP-009,No cutoff filtering: a past-cutoff window appears with its real counts,PAST_CUTOFF,STORE_0101,201,
+SNP-010,The listing returns surviving snapshots seq-ascending with their triggers,LISTING,STORE_0940,200,

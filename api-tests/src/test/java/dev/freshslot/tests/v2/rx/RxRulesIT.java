@@ -5,6 +5,7 @@ import dev.freshslot.tests.dto.v2.V2ReservationDto;
 import dev.freshslot.tests.support.FreshSlotV2Api;
 import dev.freshslot.tests.support.Ids;
 import dev.freshslot.tests.support.SeedStores;
+import dev.freshslot.tests.support.V2Isolation;
 import dev.freshslot.tests.support.V2TestData;
 import dev.freshslot.tests.support.WindowIds;
 import io.restassured.response.Response;
@@ -54,7 +55,8 @@ class RxRulesIT {
             String expectedErrorCode,
             Boolean expectedIdVerification) {
 
-        LocalDate date = V2TestData.uniqueDate();
+        // Cross-run guard: draw a day this long-lived app has never dented here.
+        LocalDate date = V2Isolation.virginDayDate(store, TYPE, "", "1400", "1500");
         Instant clock = V2TestData.clockDaysBefore(date, clockDaysBefore, clockLocalTime, store.zone());
         String customerId = Ids.uniqueCustomerId();
 
@@ -77,7 +79,7 @@ class RxRulesIT {
                 // Same customer, a second order at a DIFFERENT store on its own date.
                 FreshSlotV2Api.mustReserve(clock, rxBody(store, date, startHHmm,
                         customerId, tier, controlled, null, null, "VALID"));
-                LocalDate dateB = V2TestData.uniqueDate();
+                LocalDate dateB = V2Isolation.virginWindowDate(storeB, TYPE, startHHmm);
                 Instant clockB = V2TestData.clockDaysBefore(
                         dateB, clockDaysBefore, clockLocalTime, storeB.zone());
                 yield FreshSlotV2Api.reserve(clockB, rxBody(storeB, dateB, startHHmm,
@@ -87,7 +89,7 @@ class RxRulesIT {
             case "CANCEL_FREES" -> {
                 String first = FreshSlotV2Api.mustReserve(clock, rxBody(store, date, startHHmm,
                         customerId, tier, controlled, null, null, "VALID"));
-                LocalDate dateB = V2TestData.uniqueDate();
+                LocalDate dateB = V2Isolation.virginWindowDate(storeB, TYPE, startHHmm);
                 Instant clockB = V2TestData.clockDaysBefore(
                         dateB, clockDaysBefore, clockLocalTime, storeB.zone());
                 Map<String, Object> second = rxBody(storeB, dateB, startHHmm,

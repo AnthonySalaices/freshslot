@@ -26,7 +26,7 @@ TESTS_ROOT = REPO_ROOT / "api-tests" / "src" / "test" / "java"
 
 REQUIRED_FIELDS = ("id", "description", "source", "decision_table",
                    "tests", "tier", "status", "last_verified")
-VALID_TIERS = {"smoke", "regression", "parity", "drift-demo"}
+VALID_TIERS = {"smoke", "regression", "parity", "drift-demo", "extended"}
 VALID_STATUSES = {"active", "quarantined", "deprecated"}
 TEST_ANNOTATIONS = re.compile(r"@(Test|ParameterizedTest|RepeatedTest|Property)\b")
 METHOD_SIGNATURE = re.compile(

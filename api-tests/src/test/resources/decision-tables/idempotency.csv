@@ -1,0 +1,12 @@
+caseId,description,operation,store,serviceType,startHHmm,keySpec,replayOffsetSeconds,expectedStatus,expectedErrorCode
+IDM-001,An identical keyed booking replays verbatim - one reservation and capacity consumed once,RESERVE_REPLAY,STORE_0101,RX_DELIVERY,1400,UNIQUE,0,201,
+IDM-002,The same key with a different body conflicts with zero side effects,RESERVE_CONFLICT,STORE_0850,RX_DELIVERY,1400,UNIQUE,,409,IDEMPOTENCY_CONFLICT
+IDM-003,A key with characters outside the format is malformed before anything else,MALFORMED,STORE_0101,RX_DELIVERY,1400,bad key!,,400,VALIDATION_ERROR
+IDM-004,A 65-character key exceeds the format,MALFORMED,STORE_0850,RX_DELIVERY,1400,LEN_65,,400,VALIDATION_ERROR
+IDM-005,A 64-character key of the full legal alphabet is accepted,RESERVE_REPLAY,STORE_0940,RX_DELIVERY,1400,LEN_64,0,201,
+IDM-006,A stored SLOT_FULL replays verbatim after the window frees - a fresh key then succeeds,STORED_4XX,STORE_0202,DRONE_DELIVERY,1000,UNIQUE,,409,SLOT_FULL
+IDM-007,An identical keyed hold creation replays the same hold - capacity consumed once,HOLD_REPLAY,STORE_0101,RX_DELIVERY,1400,UNIQUE,,201,
+IDM-008,A keyed confirm replays the same reservation instead of HOLD_ALREADY_CONFIRMED,CONFIRM_REPLAY,STORE_0940,RX_DELIVERY,1400,UNIQUE,,201,
+IDM-009,Idempotency scope is per route - one key on /v2/holds and /v2/reservations never collides,ROUTE_SCOPE,STORE_0850,RX_DELIVERY,1400,UNIQUE,,201,
+IDM-010,A replay at exactly 86400s still returns the stored outcome (inclusive retention),RESERVE_REPLAY,STORE_0101,RX_DELIVERY,1400,UNIQUE,86400,201,
+IDM-011,One second past retention the key is forgotten and the POST re-executes,RETENTION_LAPSED,STORE_0850,RX_DELIVERY,1400,UNIQUE,86401,201,
