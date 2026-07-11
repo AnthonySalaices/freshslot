@@ -16,6 +16,7 @@ your own API and keep the machinery.
 ├── api-tests/     THE POINT OF THE REPO — the black-box gating suite.
 ├── report-generator/           Coverage dashboard: Failsafe XML + registry → one HTML file.
 ├── docs/business-rules.md      The normative rule set the tables encode.
+├── docs/prompts/               Prompt library for adopting the pattern with an LLM assistant.
 ├── test-registry.yaml          Source of truth: every test, registered and described.
 ├── scripts/                    Stdlib-only Python tooling (see "Repo scripts").
 └── .github/workflows/ci.yml    The whole gate, wired end to end.
@@ -235,7 +236,10 @@ All Python 3.11+, standard library only — they run anywhere CI has a bare
   scenario (name, file, feature, rule, tags, steps with Backgrounds folded in
   and marked, docstrings/data tables summarized, Examples row counts for
   outlines). Paste the output — not the feature files — into a coverage audit
-  against this repo's decision tables.
+  against this repo's decision tables; [`docs/prompts/01-prd-coverage-audit.md`](docs/prompts/01-prd-coverage-audit.md)
+  is the ready-made prompt that consumes it (the folder's
+  [README](docs/prompts/README.md) covers the other two: building a suite from
+  this reference, and the recurring registry operations).
 
 ## CI
 
