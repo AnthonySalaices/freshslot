@@ -14,7 +14,9 @@ artifacts this repo's tooling already understands.
 
 **Order.** Adopting from scratch: `01` (decide coverage) → `02` (build the
 suite around the tables) → `03` (recurring operations). If you already have a
-suite and just inherited this pattern, start at `03`.
+suite and just inherited this pattern, start at `03`. The end-to-end playbook
+— reference pinning, pipeline wiring, operating principles, parity use — is
+[`00-adoption-guide.md`](00-adoption-guide.md).
 
 **Before prompt 01**: if a legacy Cucumber/Gherkin suite exists, run
 
