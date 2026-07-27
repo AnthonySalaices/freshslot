@@ -1,0 +1,43 @@
+---
+# Frontmatter contract: engine/CONTRACT.md. `covers` = globs this sheet
+# describes (seeded by the hivemind-drop scan); `reviewed_at` = full commit
+# SHA of this repo the sheet was last verified against.
+covers:
+  - "src/**"
+reviewed_at: REPLACE_ME
+# Optional:
+# tickets: []
+# hld: ""
+---
+
+# {{SERVICE_NAME}} — service sheet
+
+<!-- Every section obeys the depth rule: if the model can derive it from
+     the code, delete it. This sheet is for what the code CANNOT say. -->
+
+## What this service is
+
+<!-- Two or three sentences of intent: why it exists, what it must never
+     do. The one-sentence "Owns" line from the team map, expanded once. -->
+
+## Refactorable-looking but isn't
+
+<!-- From the drop interview. One entry per trap: the thing an agent will
+     confidently "clean up", and the constraint that makes it load-bearing. -->
+
+## Contract gotchas
+
+<!-- Interface facts learned the hard way: fields that look optional but
+     aren't, error codes that differ from docs, precedence/ordering rules. -->
+
+## Where the tests lie
+
+<!-- Tests that pass without asserting what their name claims; coverage
+     that MENTIONS a rule without ASSERTING it; quarantines and their real
+     cause. -->
+
+## Breadcrumbs
+
+<!-- Pointers, not prose: the file where the real logic lives despite the
+     naming, the log line that diagnoses the common failure, the named
+     human for the parts nobody wrote down. -->

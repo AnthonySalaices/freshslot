@@ -1,0 +1,39 @@
+---
+# Frontmatter contract: engine/CONTRACT.md. A feature sheet covers the
+# slice of the repo the feature lives in — narrower than the service
+# sheet's globs (overlap is fine).
+covers:
+  - "src/main/java/**/{{FEATURE_PACKAGE}}/**"
+reviewed_at: REPLACE_ME
+# Optional:
+# tickets: []
+# hld: ""
+---
+
+# {{FEATURE_NAME}}
+
+<!-- Created by hivemind-wrapup the first time a session works an area no
+     sheet covers; grown by every wrapup after. Four headings, always the
+     same four — and the depth rule on each: if the model can derive it
+     from the code, delete it. -->
+
+## Decision log
+
+<!-- Choices a future session would otherwise re-litigate: option taken,
+     options rejected, one-line why. De-facto decisions (probed deployed
+     behavior) count — record the date and who confirmed. -->
+
+## Contract gotchas
+
+<!-- What this feature learned the hard way about the interfaces it
+     touches. -->
+
+## Where the tests lie
+
+<!-- Which of this feature's tests assert less than they appear to, and
+     what actually guards the behavior. -->
+
+## Breadcrumbs
+
+<!-- Pointers for the next session: entry-point file, the reproduction
+     script, the dashboard that shows the failure. -->
