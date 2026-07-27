@@ -1,0 +1,34 @@
+# Sample GitHub Actions wiring for the hivemind freshness check.
+# Copy into a service repo's .github/workflows/. Non-blocking by design:
+# it annotates the PR (::warning annotations on the stale sheets) and
+# never fails the build — drop `--strict` in or out to change that.
+#
+# <!-- WORK-FILL: swap the Actions workflow for our internal CI system's equivalent -->
+
+name: context-freshness
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  freshness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history: the check diffs against each sheet's reviewed_at
+          # commit, which a shallow clone won't have.
+          fetch-depth: 0
+      - name: Fetch the pinned engine's freshness check
+        # The engine version comes from the team instance's hivemind.yml
+        # (`engine: vX.Y`). Pin the same tag here; bump both together.
+        run: |
+          curl -fsSL -o check-freshness.py \
+            https://raw.githubusercontent.com/AnthonySalaices/freshslot/v1.0/hivemind/engine/ci/check-freshness.py
+      - name: Check context-sheet freshness
+        # Report-only (exit 0 + annotations). The v1 rule applies: report
+        # steps never gate. Add --strict only if the team decides stale
+        # sheets should block merges.
+        run: python3 check-freshness.py docs/context
