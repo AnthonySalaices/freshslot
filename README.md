@@ -246,6 +246,19 @@ All Python 3.11+, standard library only — they run anywhere CI has a bare
   [README](docs/prompts/README.md) covers the other two: building a suite from
   this reference, and the recurring registry operations).
 
+## Hivemind — shared agent-context architecture
+
+[`hivemind/`](hivemind/) is a second reusable pattern hosted in this repo: a
+context architecture for AI coding agents that makes what one person's agent
+learns available to everyone's next session. It splits into a versioned
+**engine** (frontmatter contract, init/drop/wrapup/audit skills, a CI
+freshness check), a **template** teams copy once and then own, and per-team
+**instances** where all the facts live — the key mechanic being that context
+sheets update in the same PR as the code they describe, so they can't rot
+silently. Start at [`hivemind/README.md`](hivemind/README.md); the
+pre-hivemind prompt library remains live in `docs/prompts/` and is archived
+verbatim under `hivemind/archive/v1/`.
+
 ## CI
 
 `.github/workflows/ci.yml` runs the full gate on every push/PR: build both modules →
